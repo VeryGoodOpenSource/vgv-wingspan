@@ -193,6 +193,7 @@ What the hook reads and writes:
 
 ### Prerequisites
 
+- **bash** on the PATH — the hook runs as `bash <script>`; on Windows, install Git Bash
 - **jq** — used to parse recommendation rules; the hook is skipped gracefully if `jq` is not installed
 
 ## Scripts
