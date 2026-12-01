@@ -619,6 +619,22 @@ test_detect_precedence_file_files_dir() {
   teardown
 }
 
+test_hooks_json_runs_script_through_bash() {
+  echo "test: hooks.json runs the hook through bash with the plugin path quoted"
+  local expected='bash "${CLAUDE_PLUGIN_ROOT}/hooks/recommend-plugins.sh"'
+  local actual
+  actual=$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$SCRIPT_DIR/hooks.json")
+  if [[ "$actual" == "$expected" ]]; then
+    PASS=$((PASS + 1))
+    echo "  PASS: hook command names bash and quotes the path"
+  else
+    FAIL=$((FAIL + 1))
+    echo "  FAIL: hook command names bash and quotes the path"
+    echo "    expected: $expected"
+    echo "    got: $actual"
+  fi
+}
+
 # ---------------------------------------------------------------------------
 # Run all tests
 # ---------------------------------------------------------------------------
@@ -693,5 +709,7 @@ echo ""
 test_dir_include_mixed_array
 echo ""
 test_detect_precedence_file_files_dir
+echo ""
+test_hooks_json_runs_script_through_bash
 echo ""
 finish
