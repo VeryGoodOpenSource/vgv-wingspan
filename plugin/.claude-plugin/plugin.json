@@ -1,0 +1,27 @@
+{
+  "name": "vgv-wingspan",
+  "displayName": "VGV Wingspan",
+  "description": "VGV Wingspan - AI-native workflows following Very Good Ventures best practices.",
+  "icon": "./assets/icon.png",
+  "version": "0.1.0",
+  "author": {
+    "name": "Very Good Ventures",
+    "url": "https://verygood.ventures",
+    "email": "tools@verygood.ventures"
+  },
+  "homepage": "https://github.com/VeryGoodOpenSource/vgv-wingspan",
+  "repository": "https://github.com/VeryGoodOpenSource/vgv-wingspan",
+  "keywords": [
+    "software engineering",
+    "workflow",
+    "best practices",
+    "flow automation",
+    "code generation",
+    "planning",
+    "ai assisted engineering",
+    "sdlc",
+    "software development lifecyle",
+    "stacked pull requests",
+    "code review"
+  ]
+}

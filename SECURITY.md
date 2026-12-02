@@ -16,7 +16,7 @@ Report vulnerabilities through [GitHub's private vulnerability reporting](https:
 
 ### Email
 
-Send an email to `hello@verygood.ventures` with a `[SECURITY]` subject prefix.
+Send an email to `tools@verygood.ventures` with a `[SECURITY]` subject prefix.
 
 ### What to Include
 
@@ -34,22 +34,21 @@ Send an email to `hello@verygood.ventures` with a `[SECURITY]` subject prefix.
 
 Wingspan is a Claude Code plugin with no runtime application code. The security-relevant surface areas are:
 
-### Skill Files (`skills/*/`)
+### Skill Files (`plugin/skills/*/`)
 
 - Insecure code examples that developers may copy into production
 - Outdated or misleading security guidance
 - Recommendations that contradict current best practices
 
-### Hook Shell Scripts (`hooks/*.sh`)
+### Hook Shell Scripts (`plugin/hooks/*.sh`)
 
 - Command injection vulnerabilities
 - Unsafe path handling
 - Unintended code execution
 
-### Plugin Manifest & MCP Config (`.claude-plugin/plugin.json`, `.mcp.json`)
+### Plugin Manifest (`plugin/.claude-plugin/plugin.json`)
 
 - Excessive permissions
-- Exploitable MCP server definitions
 
 ## Recognition
 

@@ -12,16 +12,16 @@ First of all, thank you for taking the time to contribute! 🎉👍 Before you d
 
 | Contribution | Where |
 | ------------ | ----- |
-| **New skill** | `skills/<skill-name>/SKILL.md` |
-| **Improve an existing skill** | Edit the relevant `skills/*/SKILL.md` or `reference.md` |
-| **Hooks** | `hooks/` directory |
+| **New skill** | `plugin/skills/<skill-name>/SKILL.md` |
+| **Improve an existing skill** | Edit the relevant `plugin/skills/*/SKILL.md` or `reference.md` |
+| **Hooks** | `plugin/hooks/` directory |
 | **Bug reports & feature requests** | [GitHub Issues](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues) |
 
 ## Adding a New Skill
 
 ### 1. Create the skill file
 
-Create `skills/<skill-name>/SKILL.md`. The file must begin with YAML frontmatter:
+Create `plugin/skills/<skill-name>/SKILL.md`. The file must begin with YAML frontmatter:
 
 ```yaml
 ---
@@ -36,7 +36,7 @@ argument-hint: "feature or idea to explore"
 | ----- | -------- | ----- |
 | `name` | Yes | Lowercase letters, numbers, and hyphens only |
 | `user-invocable` | Yes | `true` if the user can invoke this skill directly, `false` otherwise |
-| `description` | Yes | Describes when the skill should be triggered |
+| `description` | Yes | What the skill does **and** when to trigger it. This is the whole trigger surface — there is no separate `when_to_use` field |
 | `argument-hint` | No | Placeholder hint shown to the user |
 
 After the frontmatter, structure the file as:
@@ -47,15 +47,45 @@ After the frontmatter, structure the file as:
 
 ### 2. Update `plugin.json` tags
 
-Add relevant keywords to the `keywords` array in `.claude-plugin/plugin.json`.
+Add relevant keywords to the `keywords` array in `plugin/.claude-plugin/plugin.json`.
 
 ### 3. Update the README skills table
 
-Add a row to the skills table in `README.md`:
+Add a row to the skills table in `plugin/README.md`:
 
 ```markdown
 | **Skill Name** | `/skill-name <args>` | Short description of what the skill covers |
 ```
+
+### 4. Update the `AGENTS.md` repository structure
+
+Add the new skill directory and its files to the repository structure tree in `AGENTS.md`.
+
+### 5. Add eval cases
+
+Create one case directory per prompt under `evals/<skill-name>/`. See [Eval Cases](#eval-cases).
+
+## Eval Cases
+
+Evals ask one question: does Claude route to the skill, and does the output follow it?
+[`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) runs every case twice,
+once with this plugin loaded and once with no plugin at all, so a grader that passes in both
+arms is measuring the model rather than the skill. Run it from the repository root:
+
+```bash
+claude plugin eval . --scaffold
+```
+
+Adding a skill means adding an `evals/<skill>/<case-name>/` directory per case, each with a
+`prompt.md`, a `case.yaml`, and one file per grader under `graders/`. There is no central
+registry to update — cases are discovered from the tree — and the new case's `fixture.sh` is
+a symlink to `evals/_fixture/fixture.sh`. Its `case.yaml` loads the plugin with
+`plugins: ["../../../plugin"]`, because the suite lives outside `plugin/`.
+
+[evals/README.md](evals/README.md) is the single source of truth — the case format, the
+grader reference, prerequisites, what makes a case worth having, and what these evals
+deliberately do not cover. Read it before writing a case, and add new eval documentation
+there rather than here.
 
 ## Skill Writing Guidelines
 
@@ -64,11 +94,66 @@ Add a row to the skills table in `README.md`:
 - **Provide complete, copy-pasteable snippets** — not fragments.
 - **Reference packages by full name** (e.g., `package:mocktail`, not just "mocktail").
 - **Show anti-patterns alongside correct patterns** when helpful, so readers understand both what to do and what to avoid.
-- **Keep prose tight** — every word in a SKILL.md consumes tokens in the model's context window. Verbose instructions reduce the space available for the user's actual work. Apply these techniques:
-  - **Decision tables over prose chains** — replace long if/else narratives with a table or compact bulleted list.
-  - **One sentence per rule** — if a guideline needs a paragraph to explain, it may be too complex or doing too much.
-  - **Cut redundancy** — don't restate in an "Important" footer what the body already says.
-  - **Collapse conditional blocks** — when multiple branches share structure, describe the shared part once and list only what differs.
+- **Decision tables over prose chains** — replace long if/else narratives with a table or compact bulleted list.
+- **One sentence per rule** — if a guideline needs a paragraph to explain, it may be too complex or doing too much.
+- **Collapse conditional blocks** — when multiple branches share structure, describe the shared part once and list only what differs.
+- **Apply the KEEP / DEMOTE / DELETE rubric below** to decide what earns a place in the `SKILL.md` at all.
+
+## What belongs in a `SKILL.md`
+
+A skill earns its tokens by carrying what the model *cannot* infer: the workflow's decision
+points and the opinions this team holds about them. Generic advice the model already applies
+displaces those opinions and slows routing.
+
+Every section you write gets one of three verdicts.
+
+**KEEP in `SKILL.md`** — the workflow, and the judgement calls it encodes:
+
+- Gates and their thresholds — the hotfix blast radius, three fix attempts before escalating,
+  the `success-criteria` contract `/build` consumes
+- Decision tables that route the run — which template, whether to research externally, which
+  agent set to dispatch
+- VGV opinions the model would not reach by default — tests are non-negotiable, YAGNI, one
+  implementation phase per context window, clear-context handoff offered first
+- Harness facts — **AskUserQuestion**, `$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`, the skill
+  directory boundary, `allowed-tools` patterns
+- Safety rules — never push without approval, never stage secret files
+
+**DEMOTE to `references/`** — needed at one point in the run, not at load time:
+
+- Document templates and rendered output formats
+- Any procedure two or more skills share (see [Sharing content across skills](#sharing-content-across-skills))
+- Deep-dive detail that only one branch of the workflow reaches
+
+**DELETE** — no new information at any load time:
+
+- A trailing `## Important` or `## Key Principles` block that restates the body. The body is
+  read in order, so a summary at the end informs nothing. When a line there is load-bearing,
+  move it to the step it governs — or to the opening paragraph when it governs the whole skill.
+- Instructions duplicated between the `description` and the body, or between two steps
+- Handoff option lists repeated verbatim for a second branch of the same question
+
+Two things this rubric does **not** apply to:
+
+- **The frontmatter `description`.** It is the router and loads before the body, so every
+  trigger phrase is load-bearing. Do not trim it for length, and do not assume a phrase is
+  redundant because the body repeats it — routing happens before the body is ever read.
+- **Hard constraints.** Directive density is not the defect; generic restatement is. A rule
+  that changes what the model does stays, and stays hard.
+
+Wingspan's skills are procedural — the steps *are* the content — so there is no line target.
+The test is per section: does this change what the model does at the point it is read?
+
+## Agent descriptions
+
+An agent's `description` is concatenated into the agent listing on **every** request, so its
+cost is paid each turn across all ten agents, whether or not any of them runs.
+
+Write a description expressive enough to route on its own: what the agent inspects, what it
+returns, and when to reach for it. Do not add `<examples>` blocks — a well-shaped description
+routes better than worked examples and costs a fraction of the tokens. Wingspan's agents are
+dispatched by name from the skills that need them, so examples bought no routing accuracy at
+all; removing them cut roughly 2,400 tokens from every request.
 
 ## Shared Resources & Skill Boundaries
 
@@ -78,12 +163,14 @@ A skill can only reference files inside its own directory. Paths that escape the
 
 ### Sharing content across skills
 
-When multiple skills need the same content (templates, instructions, procedures), store the canonical file in `skills/shared/` and create a **symlink** inside each skill that needs it.
+When multiple skills need the same content (templates, instructions, procedures), store the canonical file in `plugin/skills/shared/` and put a **copy** inside each skill that needs it.
+
+The plugin folder holds no symbolic links, so each copy is a real file. Never edit a copy. Edit the source in `plugin/skills/shared/`, then run the sync script. CI fails when a copy differs from its source.
 
 **Directory layout:**
 
 ```text
-skills/
+plugin/skills/
   shared/
     references/
       validate-and-fix.md          # canonical file
@@ -91,19 +178,25 @@ skills/
       detect-base-branch.sh        # canonical file
   build/
     references/
-      validate-and-fix.md -> ../../shared/references/validate-and-fix.md
+      validate-and-fix.md          # copy of shared/references/validate-and-fix.md
     SKILL.md
   hotfix/
     references/
-      validate-and-fix.md -> ../../shared/references/validate-and-fix.md
+      validate-and-fix.md          # copy of shared/references/validate-and-fix.md
     SKILL.md
 ```
 
-**Creating a symlink:**
+**Adding a copy:** add a line to `tool/shared-copies.txt`, then run the sync script:
+
+```text
+# <source in plugin/skills/shared> <copy in plugin/skills>
+references/validate-and-fix.md build/references/validate-and-fix.md
+```
 
 ```bash
 # From the repo root
-ln -s ../../shared/references/validate-and-fix.md skills/build/references/validate-and-fix.md
+bash tool/sync-shared.sh          # writes every copy
+bash tool/sync-shared.sh --check  # what CI runs
 ```
 
 **Referencing in SKILL.md** — always use the local path:
@@ -112,17 +205,17 @@ ln -s ../../shared/references/validate-and-fix.md skills/build/references/valida
 Follow the [validation and fix procedure](references/validate-and-fix.md).
 ```
 
-Never reference `../shared/` directly in a SKILL.md — the symlink makes the shared file appear local.
+Never reference `../shared/` directly in a SKILL.md — the copy makes the shared file local.
 
 ### Shared scripts
 
-The same boundary rule applies to scripts. Store canonical scripts in `skills/shared/scripts/`, symlink into each skill's `scripts/` directory, and reference them with an absolute path via `${CLAUDE_SKILL_DIR}`.
+The same boundary rule applies to scripts. Store canonical scripts in `plugin/skills/shared/scripts/`, copy them into each skill's `scripts/` directory, and reference them with an absolute path via `${CLAUDE_SKILL_DIR}`.
 
 **Example — adding a shared script to a skill:**
 
 ```bash
-mkdir -p skills/my-skill/scripts
-ln -s ../../shared/scripts/detect-base-branch.sh skills/my-skill/scripts/detect-base-branch.sh
+echo "scripts/detect-base-branch.sh my-skill/scripts/detect-base-branch.sh" >> tool/shared-copies.txt
+bash tool/sync-shared.sh
 ```
 
 **Referencing in SKILL.md** — use `${CLAUDE_SKILL_DIR}` in the skill body (substitutes to an absolute path at skill-load time) and a `*` glob in `allowed-tools` (frontmatter patterns do not substitute variables) to skip the per-invocation permission prompt:
@@ -178,15 +271,15 @@ session and exercise it before you commit.
 
 ### Load your local copy
 
-From the repository root, launch Claude Code pointed at this directory:
+From the repository root, launch Claude Code pointed at the plugin folder:
 
 ```bash
-claude --plugin-dir .
+claude --plugin-dir plugin
 ```
 
 `--plugin-dir` loads the plugin for that session only, needs no install or
 marketplace, and overrides any marketplace-installed copy of the same plugin.
-`${CLAUDE_PLUGIN_ROOT}` (used in `hooks/hooks.json`) resolves to the directory
+`${CLAUDE_PLUGIN_ROOT}` (used in `plugin/hooks/hooks.json`) resolves to the directory
 you pass, so the hook script paths resolve correctly.
 
 ### Verify each component loaded
@@ -207,9 +300,9 @@ rm -f /tmp/wingspan-recommend-plugins-*
 
 ### Iterate on changes
 
-After editing a `SKILL.md` or `hooks/hooks.json`, **restart the
-`claude --plugin-dir .` session** to guarantee the change is picked up. Changes
-to `.claude-plugin/plugin.json` always require a restart. Edits to the hook
+After editing a `SKILL.md` or `plugin/hooks/hooks.json`, **restart the
+`claude --plugin-dir plugin` session** to guarantee the change is picked up. Changes
+to `plugin/.claude-plugin/plugin.json` always require a restart. Edits to the hook
 `.sh` scripts take effect on the next matching tool call with no restart, since
 each hook runs the script fresh.
 
@@ -217,7 +310,7 @@ each hook runs the script fresh.
 
 To mimic the marketplace install flow without pushing anything, register a
 throwaway local marketplace. Create `.claude-plugin/marketplace.json` in a temp
-directory with an **absolute** path to this repo:
+directory with an **absolute** path to this repo's `plugin/` folder:
 
 ```jsonc
 // /tmp/vgv-test-marketplace/.claude-plugin/marketplace.json
@@ -227,7 +320,7 @@ directory with an **absolute** path to this repo:
       "name": "vgv-wingspan",
       "source": {
         "type": "directory",
-        "path": "/ABSOLUTE/path/to/wingspan"
+        "path": "/ABSOLUTE/path/to/wingspan/plugin"
       }
     }
   ]
@@ -246,7 +339,7 @@ Then, inside a session:
 Run the same check CI runs, from the repository root:
 
 ```bash
-claude plugin validate .
+claude plugin validate plugin
 ```
 
 This validates the manifest, skill frontmatter, hook JSON, and file references.
@@ -256,10 +349,10 @@ It is static, so it confirms structure but does not replace the live checks abov
 
 | Symptom | Likely cause | Fix |
 | ------- | ------------ | --- |
-| Skill missing from `/help` | Invalid frontmatter | Run `claude plugin validate .` and fix the reported error |
+| Skill missing from `/help` | Invalid frontmatter | Run `claude plugin validate plugin` and fix the reported error |
 | Hook never fires | `jq` not installed, marker file left over, or script lacks `+x` / a shebang | Install `jq`; remove the `/tmp/wingspan-recommend-plugins-*` marker; `chmod +x` the script |
-| Skill references a shared file that 404s | Symlink missing or points outside the skill directory | Recreate the symlink per [Sharing content across skills](#sharing-content-across-skills) |
-| `${CLAUDE_PLUGIN_ROOT}` not resolving | Session not launched via `--plugin-dir` (or restart pending) | Restart with `claude --plugin-dir .` from the repo root |
+| Skill references a shared file that 404s | Copy missing from the skill directory | Add it per [Sharing content across skills](#sharing-content-across-skills) |
+| `${CLAUDE_PLUGIN_ROOT}` not resolving | Session not launched via `--plugin-dir` (or restart pending) | Restart with `claude --plugin-dir plugin` from the repo root |
 | Local marketplace won't install | `source.path` is relative | Use an absolute path in `marketplace.json` |
 
 ## CI Checks
@@ -270,8 +363,21 @@ Every pull request runs the following checks automatically:
 | ----- | ------------ | ------ |
 | Markdown lint | Lints all `*.md` files | `config/custom.markdownlint.jsonc` |
 | Spelling | Runs cspell on all `*.md` files | `config/cspell.json` |
-| Skill validation | Validates changed `SKILL.md` frontmatter and structure | `Flash-Brew-Digital/validate-skill@v1` |
-| Plugin validation | Validates plugin manifests via Claude Code CLI | `claude plugin validate .` |
+| Skills lint | Validates every skill's `SKILL.md` frontmatter, structure, and links via VGV's `skills_lint` reusable workflow | `skills_lint.yaml` |
+| Plugin validation | Validates plugin manifests via Claude Code CLI, checks every shared copy matches its source, and checks every eval case's `fixture.sh` is the expected symlink | `claude plugin validate --strict plugin`, `tool/sync-shared.sh --check` |
+| Script tests | Runs every hook test suite, and checks the review agents' findings block has not drifted | `test/hooks/test_*.sh`, `test/agents/test_review_contract.sh` |
+
+Evals do **not** run on a pull request. They call real models, so they run after a merge to
+`main` instead, scoped to the skills that changed:
+
+| Check | What it does | Config |
+| ----- | ------------ | ------ |
+| Evals (post-merge) | Runs the eval cases for the changed skills, with-plugin arm only. Advisory, never blocking | `.github/workflows/evals.yaml` |
+
+A regression is therefore reported after the merge rather than before it, a deliberate
+trade: a single eval run is too noisy to gate on, and running the full suite on every push
+to a PR would cost more than it saves. Run the cases for the skill you touched locally
+before opening the PR — see [Eval Cases](#eval-cases).
 
 If the spelling check flags a legitimate word, add it to `config/cspell.json` in the `words` array.
 
@@ -292,9 +398,12 @@ type(scope): description
 | `refactor` | Restructure without changing behavior | `refactor: reorganize testing skill sections` |
 | `ci` | CI pipeline changes | `ci: add manifest validation step` |
 
+PRs are squash-merged with the PR title as the commit message, and release-please builds the changelog from those titles. The **PR title must follow Conventional Commits**.
+
 ## Pull Requests
 
 - Branch from `main`.
+- Use a Conventional Commits PR title, for example `feat: add debrief skill`.
 - Keep PRs focused — **one skill per PR** for new skills.
 - Fill out the [PR template](.github/PULL_REQUEST_TEMPLATE.md) completely.
 - Ensure all CI checks pass before requesting review.
