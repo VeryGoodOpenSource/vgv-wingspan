@@ -11,6 +11,7 @@ references/agent-mode.md plan/references/agent-mode.md
 references/agent-mode.md rebase/references/agent-mode.md
 references/agent-mode.md refine-approach/references/agent-mode.md
 references/agent-mode.md review/references/agent-mode.md
+references/agent-mode.md split-pr/references/agent-mode.md
 references/clear-context-handoff.md brainstorm/references/clear-context-handoff.md
 references/clear-context-handoff.md build/references/clear-context-handoff.md
 references/clear-context-handoff.md plan/references/clear-context-handoff.md
@@ -55,7 +56,9 @@ references/review-dispatch.md review/references/review-dispatch.md
 references/review-report-template.md build/references/review-report-template.md
 references/review-report-template.md hotfix/references/review-report-template.md
 references/review-report-template.md review/references/review-report-template.md
+references/stacked-prs.md split-pr/references/stacked-prs.md
 references/validate-and-fix.md build/references/validate-and-fix.md
 references/validate-and-fix.md hotfix/references/validate-and-fix.md
 scripts/detect-base-branch.sh rebase/scripts/detect-base-branch.sh
+scripts/detect-base-branch.sh split-pr/scripts/detect-base-branch.sh
 scripts/detect-review-scope.sh review/scripts/detect-review-scope.sh
