@@ -195,7 +195,7 @@ A reference file under a skill (`plugin/skills/<skill>/references/`) is read as 
 
 Store canonical scripts in `plugin/shared/scripts/` and call them by their full `${CLAUDE_PLUGIN_ROOT}` path.
 
-**Referencing in SKILL.md** — use `${CLAUDE_PLUGIN_ROOT}` in the skill body and in the `allowed-tools` grant. Claude Code substitutes it in both places, so the grant pre-approves only that script. `vgv_ai_cli` copies frontmatter as written, so other harnesses see the placeholder unexpanded; none of them reads `Bash(...)` rules, so the grant has no effect there:
+**Referencing in SKILL.md** — use `${CLAUDE_PLUGIN_ROOT}` in the skill body and in the `allowed-tools` grant. Claude Code substitutes it in both places, so the grant pre-approves only that script. `vgv_ai_cli` copies frontmatter as written, so other harnesses see the placeholder unexpanded. An unexpanded path matches no command, so there the grant can at most cause a prompt, never pre-approve anything:
 
 ```yaml
 ---
