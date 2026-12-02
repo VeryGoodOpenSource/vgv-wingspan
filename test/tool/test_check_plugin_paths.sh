@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Tests tool/check-plugin-paths.sh.
 #
-# Usage: bash tool/test_check_plugin_paths.sh
+# Usage: bash test/tool/test_check_plugin_paths.sh
 #
 # Runs the check on the real plugin folder, then on temporary copies with one
 # planted fault each, and expects the check to fail on every fault.
 
 set -euo pipefail
 
-TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CHECK="$TOOL_DIR/check-plugin-paths.sh"
-PLUGIN="$(cd "$TOOL_DIR/.." && pwd)/plugin"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+CHECK="$REPO_ROOT/tool/check-plugin-paths.sh"
+PLUGIN="$REPO_ROOT/plugin"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

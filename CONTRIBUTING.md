@@ -342,7 +342,7 @@ Every pull request runs the following checks automatically:
 | Spelling | Runs cspell on all `*.md` files | `config/cspell.json` |
 | Skills lint | Validates every skill's `SKILL.md` frontmatter, structure, and links via VGV's `skills_lint` reusable workflow | `skills_lint.yaml` |
 | Plugin validation | Validates plugin manifests via Claude Code CLI, checks plugin paths resolve and nothing is symlinked or copied, and checks every eval case's `fixture.sh` is the expected symlink | `claude plugin validate --strict plugin`, `tool/check-plugin-paths.sh` |
-| Script tests | Runs every hook test suite, checks the review agents' findings block has not drifted, and tests the plugin path check | `plugin/hooks/test_*.sh`, `plugin/agents/test_review_contract.sh`, `tool/test_check_plugin_paths.sh` |
+| Script tests | Runs every hook test suite, checks the review agents' findings block has not drifted, and tests the plugin path check | `test/hooks/test_*.sh`, `test/agents/test_review_contract.sh`, `test/tool/test_check_plugin_paths.sh` |
 
 Evals do **not** run on a pull request. They call real models, so they run after a merge to
 `main` instead, scoped to the skills that changed:
