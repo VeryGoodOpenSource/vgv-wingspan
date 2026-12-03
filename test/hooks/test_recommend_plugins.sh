@@ -147,26 +147,8 @@ test_array_detect_or_logic() {
   teardown
 }
 
-test_plugin_already_installed_local_settings() {
-  echo "test: skips plugin that is already installed (local settings)"
-  setup
-  add_recommendation "test-plugin" '{
-    "plugin": "test-plugin",
-    "detect": { "file": "pubspec.yaml", "pattern": "." },
-    "marketplace": "Org/repo",
-    "description": "Test plugin."
-  }'
-  add_project_file "pubspec.yaml" "name: my_app"
-  add_settings ".claude/settings.local.json" '{"enabledPlugins": {"test-plugin@test-marketplace": true}}'
-  local output
-  output=$(run_hook)
-  assert_empty "$output" "no output when plugin already installed"
-  assert_file_not_exists "$MARKER" "no marker written"
-  teardown
-}
-
-test_plugin_already_installed_project_settings() {
-  echo "test: skips plugin that is already installed (project settings)"
+test_enabled_plugin_still_recommended() {
+  echo "test: reads no settings, so an enabled plugin is still recommended with a skip instruction"
   setup
   add_recommendation "test-plugin" '{
     "plugin": "test-plugin",
@@ -178,125 +160,20 @@ test_plugin_already_installed_project_settings() {
   add_settings ".claude/settings.json" '{"enabledPlugins": {"test-plugin@test-marketplace": true}}'
   local output
   output=$(run_hook)
-  assert_empty "$output" "no output when plugin in project settings"
-  assert_file_not_exists "$MARKER" "no marker written"
+  assert_contains "$output" "The 'test-plugin' Claude Code plugin" "still recommended"
+  assert_contains "$output" "If its skills are already available to you" "tells Claude to skip an installed plugin"
   teardown
 }
 
-test_plugin_already_installed_user_settings() {
-  echo "test: skips plugin that is already installed (user-level settings)"
-  setup
-  add_recommendation "test-plugin" '{
-    "plugin": "test-plugin",
-    "detect": { "file": "pubspec.yaml", "pattern": "." },
-    "marketplace": "Org/repo",
-    "description": "Test plugin."
-  }'
-  add_project_file "pubspec.yaml" "name: my_app"
-  # setup points HOME at TEST_DIR, which is also the project directory. Move HOME
-  # one level down so this file is reachable only as $HOME/.claude/settings.json.
-  export HOME="$TEST_DIR/home"
-  mkdir -p "$HOME/.claude"
-  echo '{"enabledPlugins": {"test-plugin@test-marketplace": true}}' > "$HOME/.claude/settings.json"
-  local output
-  output=$(run_hook)
-  assert_empty "$output" "no output when plugin in user-level settings"
-  assert_file_not_exists "$MARKER" "no marker written"
-  teardown
-}
-
-# The installed check reads the enabledPlugins key (<plugin>@<marketplace>),
-# not any mention of the plugin name in a settings file.
-add_installed_check_fixture() {
-  add_recommendation "test-plugin" '{
-    "plugin": "test-plugin",
-    "detect": { "file": "pubspec.yaml", "pattern": "." },
-    "marketplace": "Org/repo",
-    "description": "Test plugin."
-  }'
-  add_project_file "pubspec.yaml" "name: my_app"
-}
-
-test_installed_permission_rule_not_installed() {
-  echo "test: a permission rule naming the plugin does not count as installed"
-  setup
-  add_installed_check_fixture
-  add_settings ".claude/settings.json" '{"permissions": {"allow": ["Bash(test-plugin:*)"]}}'
-  local output
-  output=$(run_hook)
-  assert_contains "$output" "test-plugin" "still recommended"
-  teardown
-}
-
-test_installed_marketplace_only_not_installed() {
-  echo "test: a marketplace entry without enabledPlugins does not count as installed"
-  setup
-  add_installed_check_fixture
-  add_settings ".claude/settings.json" '{"extraKnownMarketplaces": {"test-marketplace": {"source": {"source": "github", "repo": "Org/repo"}}}, "note": "test-plugin@test-marketplace"}'
-  local output
-  output=$(run_hook)
-  assert_contains "$output" "test-plugin" "still recommended"
-  teardown
-}
-
-test_installed_disabled_plugin_not_installed() {
-  echo "test: a disabled plugin does not count as installed"
-  setup
-  add_installed_check_fixture
-  add_settings ".claude/settings.json" '{"enabledPlugins": {"test-plugin@test-marketplace": false}}'
-  local output
-  output=$(run_hook)
-  assert_contains "$output" "test-plugin" "still recommended"
-  teardown
-}
-
-test_installed_malformed_settings_not_installed() {
-  echo "test: malformed settings JSON counts as not installed"
-  setup
-  add_installed_check_fixture
-  add_settings ".claude/settings.json" '{"enabledPlugins": {"test-plugin@test-marketplace": true'
-  local output
-  output=$(run_hook)
-  assert_contains "$output" "test-plugin" "still recommended"
-  teardown
-}
-
-test_installed_enabled_plugin() {
-  echo "test: an enabled <plugin>@<marketplace> key counts as installed"
-  setup
-  add_installed_check_fixture
-  add_settings ".claude/settings.json" '{"enabledPlugins": {"other@x": false, "test-plugin@test-marketplace": true}}'
-  local output
-  output=$(run_hook)
-  assert_empty "$output" "no output when the plugin is enabled"
-  assert_file_not_exists "$MARKER" "no marker written"
-  teardown
-}
-
-test_installed_longer_plugin_name_not_installed() {
-  echo "test: an enabled plugin whose name only starts with the rule's plugin is not installed"
-  setup
-  add_installed_check_fixture
-  add_settings ".claude/settings.json" '{"enabledPlugins": {"test-plugin-extra@test-marketplace": true}}'
-  local output
-  output=$(run_hook)
-  assert_contains "$output" "test-plugin" "still recommended"
-  teardown
-}
-
-test_installed_enabled_in_any_settings_file() {
-  echo "test: one settings file enabling the plugin counts even when another disables it"
-  setup
-  add_installed_check_fixture
-  # The user-level file is the only one that enables it; the local file disables it.
-  export HOME="$TEST_DIR/home"
-  mkdir -p "$HOME/.claude"
-  echo '{"enabledPlugins": {"test-plugin@test-marketplace": true}}' > "$HOME/.claude/settings.json"
-  add_settings ".claude/settings.local.json" '{"enabledPlugins": {"test-plugin@test-marketplace": false}}'
-  local output
-  output=$(run_hook)
-  assert_empty "$output" "no output when any file enables the plugin"
-  teardown
+test_hook_reads_no_settings() {
+  echo "test: the hook script names no settings file"
+  if grep -qE 'settings(\.local)?\.json|enabledPlugins|\$HOME' "$HOOK_SCRIPT"; then
+    FAIL=$((FAIL + 1))
+    echo "  FAIL: hook names no settings file"
+  else
+    PASS=$((PASS + 1))
+    echo "  PASS: hook names no settings file"
+  fi
 }
 
 test_files_glob_no_matching_files() {
@@ -359,30 +236,6 @@ test_multiple_recommendations_single_message() {
   assert_contains "$output" "plugin-b" "second plugin in output"
   # Should be a single JSON object, not two.
   assert_single_json_block "$output" "single JSON output block"
-  teardown
-}
-
-test_mixed_match_and_skip() {
-  echo "test: only uninstalled matching plugins are recommended"
-  setup
-  add_recommendation "installed-plugin" '{
-    "plugin": "installed-plugin",
-    "detect": { "file": "pubspec.yaml", "pattern": "." },
-    "marketplace": "Org/repo-a",
-    "description": "Already installed."
-  }'
-  add_recommendation "missing-plugin" '{
-    "plugin": "missing-plugin",
-    "detect": { "file": "pubspec.yaml", "pattern": "." },
-    "marketplace": "Org/repo-b",
-    "description": "Not installed."
-  }'
-  add_project_file "pubspec.yaml" "name: my_app"
-  add_settings ".claude/settings.local.json" '{"enabledPlugins": {"installed-plugin@test-marketplace": true}}'
-  local output
-  output=$(run_hook)
-  assert_not_contains "$output" "installed-plugin" "installed plugin excluded"
-  assert_contains "$output" "missing-plugin" "uninstalled plugin included"
   teardown
 }
 
@@ -658,33 +511,15 @@ test_files_glob_no_match
 echo ""
 test_array_detect_or_logic
 echo ""
-test_plugin_already_installed_local_settings
+test_enabled_plugin_still_recommended
 echo ""
-test_plugin_already_installed_project_settings
-echo ""
-test_plugin_already_installed_user_settings
-echo ""
-test_installed_permission_rule_not_installed
-echo ""
-test_installed_marketplace_only_not_installed
-echo ""
-test_installed_disabled_plugin_not_installed
-echo ""
-test_installed_malformed_settings_not_installed
-echo ""
-test_installed_enabled_plugin
-echo ""
-test_installed_longer_plugin_name_not_installed
-echo ""
-test_installed_enabled_in_any_settings_file
+test_hook_reads_no_settings
 echo ""
 test_files_glob_no_matching_files
 echo ""
 test_marker_suppresses_second_run
 echo ""
 test_multiple_recommendations_single_message
-echo ""
-test_mixed_match_and_skip
 echo ""
 test_marketplace_in_output
 echo ""
