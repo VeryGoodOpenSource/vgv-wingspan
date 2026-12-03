@@ -32,10 +32,9 @@ tool/
 plugin/                # The plugin folder: everything the plugin loads, and all a user installs
   LICENSE              # Copy of the root LICENSE, shipped with the plugin
   README.md            # Plugin README: installation, skills, agents, hooks
-  assets/
-    icon.png           # Listing icon, referenced from plugin.json
   .claude-plugin/
     plugin.json          # Plugin manifest (name, version, keywords)
+    icon.png             # Listing icon; the directory reads it from this path
   agents/                # Subagent definitions, grouped by role
     analysis/
       plan-splitting-agent.md       # Flags oversized plans to split across PRs
