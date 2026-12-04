@@ -10,13 +10,13 @@ Developed with 💙 by [Very Good Ventures][vgv_link] 🦄
 
 ### From the Marketplace
 
-One-line install from your terminal:
+Inside an active Claude Code session, run:
 
-```bash
-claude plugin install vgv-wingspan --marketplace VeryGoodOpenSource/very-good-claude-code-marketplace
+```text
+/plugin install vgv-wingspan --marketplace VeryGoodOpenSource/very-good-claude-code-marketplace
 ```
 
-Or inside an active Claude Code session, run these as **two separate commands** (the second only after the first completes):
+On Claude Code older than 2.1.275, run these as **two separate commands** instead (the second only after the first completes):
 
 1. Add the marketplace:
 
