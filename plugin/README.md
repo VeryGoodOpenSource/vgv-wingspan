@@ -10,13 +10,13 @@ Developed with 💙 by [Very Good Ventures][vgv_link] 🦄
 
 ### From the Marketplace
 
-One-line install from your terminal:
+Inside an active Claude Code session, run:
 
-```bash
-claude plugin install vgv-wingspan --marketplace VeryGoodOpenSource/very-good-claude-code-marketplace
+```text
+/plugin install vgv-wingspan --marketplace VeryGoodOpenSource/very-good-claude-code-marketplace
 ```
 
-Or inside an active Claude Code session, run these as **two separate commands** (the second only after the first completes):
+On Claude Code older than 2.1.275, run these as **two separate commands** instead (the second only after the first completes):
 
 1. Add the marketplace:
 
@@ -120,7 +120,7 @@ On a Flutter project with the Flutter Plugin installed, `/review` and `/build` a
 
 Wingspan ships subagents that Claude Code dispatches as isolated, specialized reviewers. Unlike skills, agents are **not** invoked as slash commands — the workflow skills dispatch them automatically, or you can ask Claude to run one by name (e.g. "review my changes with the vgv-review-agent").
 
-The review agents and the user flow analysis agent write to shared [writing rules](skills/shared/references/elements-of-style.md), based on Strunk's _Elements of Style_. The skill that dispatches an agent passes it the rules.
+The review agents and the user flow analysis agent write to shared [writing rules](shared/references/elements-of-style.md), based on Strunk's _Elements of Style_. The skill that dispatches an agent passes it the rules.
 
 | Agent | Description |
 | ----- | ----------- |
