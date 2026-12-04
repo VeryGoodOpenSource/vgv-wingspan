@@ -187,12 +187,13 @@ Detection rules live in `hooks/recommendations/`.
 
 What the hook reads and writes:
 
-- It reads `.claude/settings.local.json`, `.claude/settings.json` and `~/.claude/settings.json` to see which plugins are installed.
+- It reads the detection rules and the project files they name. It reads no Claude Code settings, so it asks Claude to skip a plugin whose skills are already available.
 - It writes an empty marker file, `/tmp/wingspan-recommend-plugins-<hash>`, so it recommends only once per project.
 - It makes no network calls.
 
 ### Prerequisites
 
+- **bash** on the PATH — the hook runs as `bash <script>`; on Windows, install Git Bash
 - **jq** — used to parse recommendation rules; the hook is skipped gracefully if `jq` is not installed
 
 ## Scripts

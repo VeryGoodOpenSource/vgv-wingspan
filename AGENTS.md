@@ -215,8 +215,8 @@ A `PreToolUse` hook runs on every `Read`, `Glob`, or `Grep` call. It detects the
 **How it works:**
 
 1. `plugin/hooks/recommend-plugins.sh` fires on the first matched tool call and scans every JSON file in `plugin/hooks/recommendations/`. Each file declares a detection rule and the plugin to recommend.
-2. Every file whose detection rule matches — and whose plugin isn't already installed — is collected. A plugin counts as installed when `enabledPlugins` in a local, project or user settings file holds a key starting with `<plugin>@` set to `true`; a permission rule, a marketplace-only entry or a disabled plugin does not. All matching recommendations are emitted together in a single `additionalContext` message.
-3. A marker file (`/tmp/wingspan-recommend-plugins-<hash>`) is written only when at least one recommendation is emitted, suppressing repeats for the rest of the session. If no plugins are missing, no marker is written and the script re-evaluates on the next tool call — so a newly added recommendation file can still fire later in the same session.
+2. Every file whose detection rule matches is collected. The hook reads no Claude Code settings, so it can't tell which plugins are installed; each recommendation tells Claude to say nothing when the plugin's skills are already available. All matching recommendations are emitted together in a single `additionalContext` message.
+3. A marker file (`/tmp/wingspan-recommend-plugins-<hash>`) is written only when at least one recommendation is emitted, suppressing repeats for the rest of the session. If no detection rule matches, no marker is written and the script re-evaluates on the next tool call — so a newly added recommendation file can still fire later in the same session.
 
 **Recommendation file format** (`plugin/hooks/recommendations/<plugin-name>.json`):
 
@@ -233,7 +233,7 @@ A `PreToolUse` hook runs on every `Read`, `Glob`, or `Grep` call. It detects the
 
 | Field               | Purpose                                                        |
 |---------------------|----------------------------------------------------------------|
-| `plugin`            | Marketplace entry name, the `<plugin>` in the `<plugin>@<marketplace>` key of `enabledPlugins` |
+| `plugin`            | Marketplace entry name, used in `/plugin install <plugin>`     |
 | `scaffold`          | Optional. Set `false` when the plugin ships no project-creation skill; `/create` then never routes to it |
 | `detect.file`       | Exact file path whose presence signals the project type        |
 | `detect.files`      | Space-separated shell globs — greps inside every matching file for `pattern` |

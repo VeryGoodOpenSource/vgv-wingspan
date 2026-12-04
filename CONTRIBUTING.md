@@ -327,7 +327,7 @@ It is static, so it confirms structure but does not replace the live checks abov
 | Symptom | Likely cause | Fix |
 | ------- | ------------ | --- |
 | Skill missing from `/help` | Invalid frontmatter | Run `claude plugin validate plugin` and fix the reported error |
-| Hook never fires | `jq` not installed, marker file left over, or script lacks `+x` / a shebang | Install `jq`; remove the `/tmp/wingspan-recommend-plugins-*` marker; `chmod +x` the script |
+| Hook never fires | `jq` not installed, marker file left over, or `bash` not on the PATH | Install `jq`; remove the `/tmp/wingspan-recommend-plugins-*` marker; put `bash` on the PATH (on Windows, Git Bash) |
 | Skill references a shared file that 404s | The `${CLAUDE_PLUGIN_ROOT}/shared/…` path is misspelled or the file moved | Run `bash tool/check-plugin-paths.sh`; see [Sharing content across skills](#sharing-content-across-skills) |
 | `${CLAUDE_PLUGIN_ROOT}` not resolving | Session not launched via `--plugin-dir` (or restart pending) | Restart with `claude --plugin-dir plugin` from the repo root |
 | Local marketplace won't install | `source.path` is relative | Use an absolute path in `marketplace.json` |
