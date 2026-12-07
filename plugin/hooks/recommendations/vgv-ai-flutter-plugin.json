@@ -4,7 +4,12 @@
     { "file": "pubspec.yaml", "pattern": "." },
     { "files": "docs/plan/*.md", "pattern": "flutter|dart" },
     { "files": "docs/brainstorm/*.md", "pattern": "flutter|dart" },
-    { "dir": ".", "include": "pubspec.yaml", "pattern": "." }
+    {
+      "dir": ".",
+      "include": "pubspec.yaml",
+      "excludeDirs": ".git node_modules .dart_tool .pub-cache Pods",
+      "pattern": "."
+    }
   ],
   "verificationSkill": "vgv-ai-flutter-plugin:green-gate",
   "reviewAgent": "vgv-ai-flutter-plugin:flutter-reviewer",

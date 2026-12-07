@@ -21,6 +21,8 @@ Read the plugin's `hooks/recommendations/*.json`. A file participates only if it
 
 An entry selects an exact `file`, a `files` glob, or files under `dir` whose names match one of the space-separated `include` globs. Search the selected files for the entry's case-insensitive extended regex `pattern`. A match in any entry satisfies the rule.
 
+Recursive entries can specify space-separated `excludeDirs` globs to skip directories by name. In a Git working tree, those entries search tracked files and untracked files that Git does not ignore.
+
 | Condition | Action |
 | --------- | ------ |
 | `detect` matches **and** the named skill is available | **Delegate** — invoke the skill named in that file's `verificationSkill` field to drive the package to green. |

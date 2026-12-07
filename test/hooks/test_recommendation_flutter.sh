@@ -22,5 +22,28 @@ assert_recommended "vgv-ai-flutter-plugin" "Dart package in a nested workspace"
 add_project_file "workspace/packages/messages/pubspec.yaml.example" "name: example"
 assert_silent "no pubspec.yaml in the project"
 
+add_project_file "app/node_modules/example/pubspec.yaml" "name: dependency"
+add_project_file "tools/.dart_tool/cached/pubspec.yaml" "name: cached_dependency"
+assert_silent "dependency and cache directories outside Git are skipped"
+
+git -C "$TEST_DIR" init -q
+add_project_file ".gitignore" "/build/"
+add_project_file "build/generated/pubspec.yaml" "name: generated"
+assert_silent "Git-ignored build output is skipped"
+
+git -C "$TEST_DIR" init -q
+add_project_file "app/node_modules/example/pubspec.yaml" "name: dependency"
+git -C "$TEST_DIR" add -- app/node_modules/example/pubspec.yaml
+assert_silent "tracked dependencies are excluded too"
+
+git -C "$TEST_DIR" init -q
+add_project_file "packages/build/pubspec.yaml" "name: build"
+git -C "$TEST_DIR" add -- packages/build/pubspec.yaml
+assert_recommended "vgv-ai-flutter-plugin" "tracked Dart package with a build directory name"
+
+git -C "$TEST_DIR" init -q
+add_project_file "apps/new app/pubspec.yaml" "name: new_app"
+assert_recommended "vgv-ai-flutter-plugin" "new untracked Dart package"
+
 teardown
 finish
