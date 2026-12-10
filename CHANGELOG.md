@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.2.0](https://github.com/VeryGoodOpenSource/vgv-wingspan/compare/v0.1.0...v0.2.0) (2026-12-10)
+
+
+### Features
+
+* git-ignore review reports instead of deleting with rm -rf ([#329](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/329)) ([baa6410](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/baa641018f1ddc3d5f48aed24a8b428884a9ab99))
+* **plan:** let users read the plan in the session before choosing a next step ([#326](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/326)) ([4b834a4](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/4b834a48ddf3eddd4ad5736436de24ca9d7a0e6d))
+* read the project's AGENTS.md alongside CLAUDE.md ([#319](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/319)) ([0594b86](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/0594b86c48e0d8eb2190b0a33941fab89705c536))
+* **review:** separate reading scope from finding scope ([#325](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/325)) ([c2e89a5](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/c2e89a5571987d2d44fdb5c2cd2dc9cd9a7c83c6))
+
+
+### Bug Fixes
+
+* make the recommendation hook pass validation ([#338](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/338)) ([969f7bf](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/969f7bf84cc5d674805b28a4bef5c67371582885))
+
+
+### Refactors
+
+* reference shared files through ${CLAUDE_PLUGIN_ROOT} ([#333](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/333)) ([fd9adfc](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/fd9adfcbd270e11f10a8357dfb60b7e7fc3906f5))
+
+
+### Miscellaneous Chores
+
+* clear the remaining Validate findings ([#340](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/340)) ([da015fd](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/da015fd9dade5f921d7809db91bb7bf127bc4770))
+* move test scripts out of the plugin folder ([#335](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/335)) ([eb80bce](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/eb80bce25c9f3ac81d420b29957e8cdc92c218bb))
+* narrow the allowed-tools grants in skills ([#339](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues/339)) ([088b4a4](https://github.com/VeryGoodOpenSource/vgv-wingspan/commit/088b4a46623d985c2d6f6b607b76df4a8e6a50ed))
+
 ## [0.1.0](https://github.com/VeryGoodOpenSource/vgv-wingspan/compare/v0.0.5...v0.1.0) (2026-11-25)
 
 
