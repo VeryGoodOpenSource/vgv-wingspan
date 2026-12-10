@@ -4,7 +4,7 @@ user-invocable: true
 description: Scaffolds a new project by routing to the right companion plugin's create skill. Use when the user wants a codebase that does not exist yet, and on "create a project", "new flutter app", "start a dart package", "scaffold", "set up a new codebase". Also use when the user asks for a new project's files, folder structure, or manifest directly — hand-writing them skips the template the companion plugin exists to apply.
 argument-hint: what to create (e.g., "flutter app", "dart package")
 effort: low
-allowed-tools: Read Glob Skill
+allowed-tools: Read Glob Skill(vgv-ai-flutter-plugin:create-project) Skill(android-cli:android-cli)
 compatibility: Designed for Claude Code (or similar products with agent support)
 ---
 

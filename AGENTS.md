@@ -247,7 +247,7 @@ A `PreToolUse` hook runs on every `Read`, `Glob`, or `Grep` call. It detects the
 
 Within one `detect` entry the precedence is `file`, then `files`, then `dir`. Keep `detect.dir` narrow: the hook does not exclude `build/` or `node_modules/`, and the search runs on every matched tool call until a recommendation is emitted.
 
-**Adding a new recommendation:** Drop a JSON file in `plugin/hooks/recommendations/` following the format above. No code changes required. All matching files are evaluated.
+**Adding a new recommendation:** Drop a JSON file in `plugin/hooks/recommendations/` following the format above. The hook needs no code changes. All matching files are evaluated. If the plugin ships a project-creation skill (no `"scaffold": false`), also add a `Skill(<plugin>:<skill>)` grant for that skill to `allowed-tools` in `plugin/skills/create/SKILL.md`; without it, `/create` asks for approval before it starts the skill.
 
 ## Guidance
 
