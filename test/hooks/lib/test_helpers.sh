@@ -32,11 +32,6 @@ setup() {
   cp "$HOOK_SCRIPT" "$WRAPPER"
   chmod +x "$WRAPPER"
 
-  # Override HOME so the script's $HOME/.claude/settings.json check
-  # reads from the test directory instead of the real user home.
-  ORIGINAL_HOME="$HOME"
-  export HOME="$TEST_DIR"
-
   # Ensure no stale marker exists for this test dir.
   PROJECT_HASH=$(echo "$TEST_DIR" | shasum | cut -d' ' -f1)
   MARKER="/tmp/wingspan-recommend-plugins-$PROJECT_HASH"
@@ -44,7 +39,6 @@ setup() {
 }
 
 teardown() {
-  export HOME="$ORIGINAL_HOME"
   rm -f "$MARKER" 2>/dev/null || true
   rm -rf "$TEST_DIR" 2>/dev/null || true
 }
@@ -82,7 +76,7 @@ add_project_file() {
   echo "$content" > "$TEST_DIR/$path"
 }
 
-# Remove every project fixture but keep the hook and the settings files, so
+# Remove every project fixture but keep the hook and the .claude folder, so
 # one test can check several fixtures in a row.
 reset_project() {
   local entry

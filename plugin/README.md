@@ -10,13 +10,13 @@ Developed with 💙 by [Very Good Ventures][vgv_link] 🦄
 
 ### From the Marketplace
 
-One-line install from your terminal:
+Inside an active Claude Code session, run:
 
-```bash
-claude plugin install vgv-wingspan --marketplace VeryGoodOpenSource/very-good-claude-code-marketplace
+```text
+/plugin install vgv-wingspan --marketplace VeryGoodOpenSource/very-good-claude-code-marketplace
 ```
 
-Or inside an active Claude Code session, run these as **two separate commands** (the second only after the first completes):
+On Claude Code older than 2.1.275, run these as **two separate commands** instead (the second only after the first completes):
 
 1. Add the marketplace:
 
@@ -121,7 +121,7 @@ On a Flutter project with the Flutter Plugin installed, `/review` and `/build` a
 
 Wingspan ships subagents that Claude Code dispatches as isolated, specialized reviewers. Unlike skills, agents are **not** invoked as slash commands — the workflow skills dispatch them automatically, or you can ask Claude to run one by name (e.g. "review my changes with the vgv-review-agent").
 
-The review agents and the user flow analysis agent write to shared [writing rules](skills/shared/references/elements-of-style.md), based on Strunk's _Elements of Style_. The skill that dispatches an agent passes it the rules.
+The review agents and the user flow analysis agent write to shared [writing rules](shared/references/elements-of-style.md), based on Strunk's _Elements of Style_. The skill that dispatches an agent passes it the rules.
 
 | Agent | Description |
 | ----- | ----------- |
@@ -188,12 +188,13 @@ Detection rules live in `hooks/recommendations/`.
 
 What the hook reads and writes:
 
-- It reads `.claude/settings.local.json`, `.claude/settings.json` and `~/.claude/settings.json` to see which plugins are installed.
+- It reads the detection rules and the project files they name. It reads no Claude Code settings, so it asks Claude to skip a plugin whose skills are already available.
 - It writes an empty marker file, `/tmp/wingspan-recommend-plugins-<hash>`, so it recommends only once per project.
 - It makes no network calls.
 
 ### Prerequisites
 
+- **bash** on the PATH — the hook runs as `bash <script>`; on Windows, install Git Bash
 - **jq** — used to parse recommendation rules; the hook is skipped gracefully if `jq` is not installed
 
 ## Scripts

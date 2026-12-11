@@ -3,7 +3,7 @@ name: split-pr
 user-invocable: true
 description: Split a large branch or open pull request into a stack of smaller, independently-reviewable pull requests. Works on existing code changes only, not on plans or specs. Use when the user says "split this PR", "break up this branch", "this PR is too big", "chunk these changes into smaller PRs", or pastes a PR URL and asks for it to be split.
 argument-hint: "[optional: branch name, PR number, or PR URL]"
-allowed-tools: Bash(*/scripts/detect-base-branch.sh) Bash(*/scripts/split-inventory.sh) Bash(git *) Bash(gh *) Bash(glab *)
+allowed-tools: Bash(*/detect-base-branch.sh) Bash(*/split-inventory.sh) Bash(git *) Bash(gh *) Bash(glab *) Read AskUserQuestion
 effort: high
 compatibility: Designed for Claude Code (or similar products with git access)
 ---
@@ -19,7 +19,7 @@ Break a large branch or open pull request into a stack of smaller pull requests 
 > is not a question, and a step that waits on one is not optional.
 >
 > **Except in agent mode.** When the user turned on agent mode (`--agent-mode`, or "use
-> Wingspan in agent mode"), follow [agent mode](references/agent-mode.md) instead: take the
+> Wingspan in agent mode"), follow agent mode (`${CLAUDE_PLUGIN_ROOT}/shared/references/agent-mode.md`) instead: take the
 > recommended option, record the decision in the decision log, and keep going.
 
 ## Steps checklist
@@ -60,7 +60,7 @@ Run in parallel:
 ```bash
 git rev-parse --abbrev-ref HEAD
 git status --porcelain
-${CLAUDE_SKILL_DIR}/scripts/detect-base-branch.sh
+${CLAUDE_PLUGIN_ROOT}/shared/scripts/detect-base-branch.sh
 ```
 
 Stop and tell the user if any of these hold:
@@ -255,7 +255,7 @@ Report any branch you could not verify, and why.
 
 Ask, with **AskUserQuestion**, whether to push the branches and open the pull requests. On **No**, stop and summarize the local branches so the user can publish by hand.
 
-On **Yes**, follow the [stacked pull requests reference](references/stacked-prs.md). It detects whether GitHub's native stacked pull requests are available and gives both paths: the `gh stack` commands that adopt these branches into a real stack, and the manual parent-targeted fallback for GitLab, older CLIs, or repositories without the feature.
+On **Yes**, follow the stacked pull requests reference (`${CLAUDE_PLUGIN_ROOT}/shared/references/stacked-prs.md`). It detects whether GitHub's native stacked pull requests are available and gives both paths: the `gh stack` commands that adopt these branches into a real stack, and the manual parent-targeted fallback for GitLab, older CLIs, or repositories without the feature.
 
 Pass it `BASE_BRANCH`, the branches in stack order from bottom to top, and the title and body for each — the titles are the ones the user approved in Step 4. The reference publishes what it is given and never invents a title.
 

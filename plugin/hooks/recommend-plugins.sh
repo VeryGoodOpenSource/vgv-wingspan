@@ -3,8 +3,9 @@
 #
 # Scans JSON files in the recommendations/ directory. Each file describes
 # a plugin to recommend: how to detect the project type (a file + grep
-# pattern) and the plugin name. A plugin counts as installed when an
-# enabledPlugins key starting with "<plugin>@" is true in Claude Code settings.
+# pattern) and the plugin name. The hook reads no Claude Code settings, so it
+# can't tell whether a plugin is installed; the message asks Claude to skip a
+# plugin whose skills are already available.
 #
 # To add a new recommendation, drop a JSON file in recommendations/ with:
 #   {
@@ -47,25 +48,6 @@ RECOMMENDATIONS_DIR="$SCRIPT_DIR/recommendations"
 if [[ ! -d "$RECOMMENDATIONS_DIR" ]]; then
   exit 0
 fi
-
-# Collect settings files to check (local > project > user).
-SETTINGS_FILES=(
-  ".claude/settings.local.json"
-  ".claude/settings.json"
-  "$HOME/.claude/settings.json"
-)
-
-is_plugin_installed() {
-  local plugin_name="$1"
-  for settings_file in "${SETTINGS_FILES[@]}"; do
-    if [[ -f "$settings_file" ]] && jq -e --arg plugin "$plugin_name" \
-      '(.enabledPlugins // {}) | any(to_entries[]; (.key | startswith($plugin + "@")) and .value == true)' \
-      "$settings_file" >/dev/null 2>&1; then
-      return 0
-    fi
-  done
-  return 1
-}
 
 # Evaluate each recommendation file and collect all matches.
 RECOMMENDATIONS=()
@@ -130,13 +112,8 @@ for rec_file in "$RECOMMENDATIONS_DIR"/*.json; do
     continue
   fi
 
-  # Already installed — skip
-  if is_plugin_installed "$plugin"; then
-    continue
-  fi
-
   # Collect recommendation
-  RECOMMENDATIONS+=("The '${plugin}' Claude Code plugin is not installed. It provides: ${description} Recommend the user install it by first adding the marketplace with: /plugin marketplace add ${marketplace} — then installing via: /plugin install ${plugin}")
+  RECOMMENDATIONS+=("The '${plugin}' Claude Code plugin fits this project. It provides: ${description} If its skills are already available to you, the plugin is installed: say nothing about it. Otherwise, recommend the user install it by first adding the marketplace with: /plugin marketplace add ${marketplace} — then installing via: /plugin install ${plugin}")
 done
 
 # Emit all recommendations in a single message, then set the marker.
