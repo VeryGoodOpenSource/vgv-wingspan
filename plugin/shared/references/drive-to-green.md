@@ -17,7 +17,11 @@ The driver that follows is a best-effort accelerator to reach green. The **autho
 
 ## Step 1 — Select the driver
 
-Read the plugin's `hooks/recommendations/*.json`. A file participates only if it carries a `verificationSkill` field. For each such file, evaluate its `detect` rule against the current project — the same file/glob + case-insensitive regex OR-logic the `recommend-plugins.sh` hook applies (it greps with `-iE`).
+Read the plugin's `hooks/recommendations/*.json`. A file participates only if it carries a `verificationSkill` field. For each such file, evaluate its `detect` rule against the current project using the same logic as `recommend-plugins.sh`.
+
+An entry selects an exact `file`, a `files` glob, or files under `dir` whose names match one of the space-separated `include` globs. Search the selected files for the entry's case-insensitive extended regex `pattern`. A match in any entry satisfies the rule.
+
+Recursive entries run only inside a Git work tree. They use `git grep --untracked` to honor Git ignore rules and skip directory symlinks.
 
 | Condition | Action |
 | --------- | ------ |

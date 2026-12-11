@@ -29,10 +29,11 @@ carries:
 
 When the calling skill includes companion reviewers, read the plugin's
 `hooks/recommendations/*.json`. A file participates only if it carries a `reviewAgent`
-field. Evaluate its `detect` rule against the current project, with the same logic the
-`recommend-plugins.sh` hook applies. When `detect` matches and the agent type named in
-`reviewAgent` is available, dispatch it in the same parallel message as the skill's own
-agents. Pass it only the finding scope: a companion reviewer has its own output format,
+field. Evaluate its `detect` rule against the current project using the [verification
+driver's file matching rules](drive-to-green.md#step-1--select-the-driver).
+When `detect` matches and the agent type named in `reviewAgent` is available, dispatch
+it in the same parallel message as the skill's own agents. Pass it only the finding
+scope: a companion reviewer has its own output format,
 so it gets no review agent instructions. Its report name is the agent name without the
 plugin prefix (`plugin-name:plugin-reviewer` → `plugin-reviewer`). When the agent type is
 not installed, skip it; the recommendation hook already suggests the plugin.

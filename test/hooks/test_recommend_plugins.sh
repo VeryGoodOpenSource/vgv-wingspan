@@ -325,15 +325,17 @@ test_dir_include_matches() {
     "marketplace": "Org/repo",
     "description": "Dir plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "src/a/b/c/d/e/f/Bridge.java" "class Bridge { NativeBridge b; }"
   assert_recommended "test-plugin" "match in a .java file seven levels deep"
+  git -C "$TEST_DIR" init -q
   add_project_file "src/Bridge.kt" "class Bridge(val b: NativeBridge)"
   assert_recommended "test-plugin" "match in a .kt file directly under dir"
   teardown
 }
 
 test_dir_include_symlinked_dir() {
-  echo "test: 'dir' + 'include' searches a dir that is itself a symlink"
+  echo "test: 'dir' + 'include' skips a symlinked directory"
   setup
   add_recommendation "test-plugin" '{
     "plugin": "test-plugin",
@@ -341,9 +343,44 @@ test_dir_include_symlinked_dir() {
     "marketplace": "Org/repo",
     "description": "Dir plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "shared/src/Bridge.kt" "class Bridge(val b: NativeBridge)"
   ln -s shared/src "$TEST_DIR/src"
-  assert_recommended "test-plugin" "match inside a symlinked dir"
+  assert_silent "matching content through a directory symlink is skipped"
+  teardown
+}
+
+test_dir_include_literal_directory() {
+  echo "test: 'dir' is a literal path even when it contains glob characters"
+  setup
+  add_recommendation "test-plugin" '{
+    "plugin": "test-plugin",
+    "detect": { "dir": "src[1]", "include": "*.kt", "pattern": "NativeBridge" },
+    "marketplace": "Org/repo",
+    "description": "Dir plugin."
+  }'
+  git -C "$TEST_DIR" init -q
+  add_project_file "src[1]/Bridge.kt" "NativeBridge"
+  assert_recommended "test-plugin" "match in the literal directory"
+  git -C "$TEST_DIR" init -q
+  add_project_file "src[1]/Other.kt" "class Other"
+  add_project_file "src1/Bridge.kt" "NativeBridge"
+  assert_silent "matching file in a similarly named directory is skipped"
+  teardown
+}
+
+test_dir_include_requires_git() {
+  echo "test: a Git repository under 'dir' does not make the project a work tree"
+  setup
+  add_recommendation "test-plugin" '{
+    "plugin": "test-plugin",
+    "detect": { "dir": "src", "include": "*.kt", "pattern": "NativeBridge" },
+    "marketplace": "Org/repo",
+    "description": "Dir plugin."
+  }'
+  add_project_file "src/Bridge.kt" "NativeBridge"
+  git -C "$TEST_DIR/src" init -q
+  assert_silent "no recursive match from outside the work tree"
   teardown
 }
 
@@ -356,8 +393,10 @@ test_dir_include_no_match() {
     "marketplace": "Org/repo",
     "description": "Dir plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "src/a/Other.kt" "class Other"
   assert_silent "files exist but the pattern does not match"
+  git -C "$TEST_DIR" init -q
   add_project_file "src/a/Bridge.txt" "NativeBridge"
   assert_silent "pattern matches only in a file the include glob excludes"
   teardown
@@ -372,8 +411,10 @@ test_dir_include_missing_dir() {
     "marketplace": "Org/repo",
     "description": "Dir plugin."
   }'
+  git -C "$TEST_DIR" init -q
   assert_silent "no output when dir is missing"
   # A file named like the dir is not a directory.
+  git -C "$TEST_DIR" init -q
   add_project_file "src" "NativeBridge"
   assert_silent "no output when dir is a regular file"
   teardown
@@ -388,6 +429,7 @@ test_dir_include_absent() {
     "marketplace": "Org/repo",
     "description": "Dir plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "src/Bridge.kt" "class Bridge"
   assert_silent "no output when include is missing"
   add_recommendation "test-plugin" '{
@@ -396,6 +438,7 @@ test_dir_include_absent() {
     "marketplace": "Org/repo",
     "description": "Dir plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "src/Bridge.kt" "class Bridge"
   assert_silent "no output when include is empty"
   teardown
@@ -412,6 +455,7 @@ test_dir_include_glob_not_expanded() {
   }'
   # A stray x.kt in the project root would replace the include glob if it
   # were expanded by the shell, and then x.kt would be the only match.
+  git -C "$TEST_DIR" init -q
   add_project_file "x.kt" "class X"
   add_project_file "src/Bridge.kt" "class Bridge(val b: NativeBridge)"
   assert_recommended "test-plugin" "include glob still filters by pattern, not by a root file"
@@ -431,6 +475,7 @@ test_dir_include_mixed_array() {
     "marketplace": "Org/repo",
     "description": "Mixed plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app"
   add_project_file "docs/plan/p.md" "a plan"
   add_project_file "src/a/Bridge.kt" "class Bridge(val b: NativeBridge)"
@@ -449,6 +494,7 @@ test_detect_precedence_file_files_dir() {
     "marketplace": "Org/repo",
     "description": "Precedence plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app"
   add_project_file "src/Bridge.kt" "NativeBridge"
   assert_silent "file set: the dir match is ignored"
@@ -458,6 +504,7 @@ test_detect_precedence_file_files_dir() {
     "marketplace": "Org/repo",
     "description": "Precedence plugin."
   }'
+  git -C "$TEST_DIR" init -q
   add_project_file "docs/a.md" "nothing here"
   add_project_file "src/Bridge.kt" "NativeBridge"
   assert_silent "files set: the dir match is ignored"
@@ -532,6 +579,10 @@ echo ""
 test_dir_include_matches
 echo ""
 test_dir_include_symlinked_dir
+echo ""
+test_dir_include_literal_directory
+echo ""
+test_dir_include_requires_git
 echo ""
 test_dir_include_no_match
 echo ""
