@@ -76,6 +76,7 @@ plugin/                # The plugin folder: everything the plugin loads, and all
       review-consolidation.md    # Verify quotes, deduplicate, order, and number findings
       review-dispatch.md         # Caller-side procedure for launching review agents
       review-report-template.md  # Shape of the consolidated report
+      stacked-prs.md             # Publish a set of branches as a stack of PRs, with a manual fallback
       validate-and-fix.md        # Run linter and tests, fix, retry up to 3 times
     scripts/           # detect-base-branch.sh, detect-review-scope.sh
   skills/                # User-invocable and supporting skills (one dir per skill)
@@ -89,6 +90,7 @@ plugin/                # The plugin folder: everything the plugin loads, and all
     create-pr/SKILL.md             # Generate a PR title and description
     refine-approach/SKILL.md       # Review a plan or document: technical review or critique
     rebase/SKILL.md                # Sync a feature branch with its base
+    split-pr/SKILL.md              # Split a large branch into a stack of smaller PRs
 ```
 
 Each skill directory may also carry a `references/` folder (deeper procedure docs) and a `scripts/` folder (helper shell scripts). A file used by more than one skill lives once in `plugin/shared/`, and skills and agents name it with `${CLAUDE_PLUGIN_ROOT}/shared/…`. The plugin folder holds no symbolic links and no copies of shared files; `tool/check-plugin-paths.sh` enforces that.
@@ -145,6 +147,7 @@ Supporting skills:
 - `/create-pr` (generate a PR title and description from branch commits and optionally open it on GitHub or GitLab)
 - `/refine-approach` (review a plan or document: technical review for externally-authored plans, document critique for everything else; `/plan` reviews the plans it creates inline)
 - `/rebase` (sync feature branch with base branch)
+- `/split-pr` (split a large branch or open PR into a stack of smaller, independently-reviewable PRs)
 
 Quality-review agents:
 

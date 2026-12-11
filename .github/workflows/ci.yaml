@@ -90,3 +90,10 @@ jobs:
         run: bash test/agents/test_review_contract.sh
       - name: Plugin path check tests
         run: bash test/tool/test_check_plugin_paths.sh
+      - name: Skill script tests
+        run: |
+          status=0
+          for f in test/scripts/test_*.sh; do
+            bash "$f" || status=1
+          done
+          exit $status
