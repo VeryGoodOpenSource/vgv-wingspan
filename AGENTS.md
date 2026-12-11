@@ -154,6 +154,11 @@ Quality-review agents:
 - `code-simplicity-review-agent`
 - `pr-readiness-review-agent`
 
+Each agent owns one lane of checks, and the skill tells it which other agents are in the
+run: `vgv-review-agent` covers the lanes of the agents left out, so a light review drops no
+check and a full one reports each problem once (see the lanes table in
+`plugin/shared/references/review-agent-instructions.md`).
+
 Each agent writes a detailed report to a `raw/` subdirectory and returns a structured
 findings list, each finding quoting the line it cites or naming what it says is missing.
 The calling skill drops findings the code does not confirm, marks the ones no file can
