@@ -236,18 +236,23 @@ git diff <top-branch> <SOURCE_BRANCH> --stat
 
 Empty output means the stack reproduces the original exactly. Anything listed is a change that reached no group. Account for every line: generated files left out on purpose belong here, an overlooked source file is a bug in the split. Report whatever remains either way.
 
-That check compares the stack against the source branch, so on its own it cannot see work
-the stack dropped from the **base**. Check that separately, against the fork point:
+That check compares the stack against the source branch, so it cannot tell you where the
+stack was rooted — a stack built from the wrong commit still matches the source exactly.
+Confirm the root separately, against the fork point:
 
 ```bash
-git diff <MERGE_BASE> <BASE_BRANCH> --name-only
-git diff <MERGE_BASE> <top-branch> --name-only
+git diff <MERGE_BASE> <BASE_BRANCH> --name-only   # what the base changed since the fork
+git diff <MERGE_BASE> <top-branch> --name-only    # what the stack changes
 ```
 
-No file may appear in the first list and not the second unless the source branch never
-touched it. A file the base changed that the stack now reverts to its pre-fork state is the
-failure Step 5's root guards against; if one appears here, the stack was built from the
-wrong commit and has to be rebuilt from `MERGE_BASE`.
+A file in the first list that the source branch never touched must **not** appear in the
+second. The stack carries the branch's work and nothing else, so the base's own commits have
+no business in it. One showing up means a branch was created from `BASE_BRANCH` rather than
+`MERGE_BASE`, which is the case where a file both sides changed gets silently reverted to the
+source branch's copy. Rebuild from `MERGE_BASE` rather than patching the branch.
+
+Files in **both** lists are the contested ones Step 2 reported as `BASE_TOUCHED`. They belong
+in the stack and will conflict on merge, which is correct.
 
 Report any branch you could not verify, and why.
 
