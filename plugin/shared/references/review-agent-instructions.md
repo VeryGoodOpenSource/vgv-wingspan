@@ -37,6 +37,40 @@ Before reporting, read:
 When a finding depends on behavior defined outside the finding scope, place and cite it as the
 [Rules](#rules) below describe.
 
+## Lanes
+
+Every check has one owner, so the same problem never reaches the user twice in different
+words. Report only the checks your lane owns. When you notice a problem in another lane,
+leave it out: its owner reports it.
+
+| Owner | Owns |
+| ----- | ---- |
+| `vgv-review-agent` | Regressions and breaking changes (deleted code, changed public APIs and their callers, changed dependency versions); naming and clarity; null safety and error handling; disposal of controllers, streams, subscriptions and timers created where they belong; untyped data; lint suppressions without a reason; project conventions that no other lane covers |
+| `architecture-review-agent` | Layer separation and dependency direction; package structure (manifest, lint config, one responsibility, UI apart from business logic, the public API a package exports); state management wiring (where business logic lives, how data is reached, immutable state, how units and dependencies are created, provided and read, focused handlers). An object created in the wrong place, such as inside a build method, is this lane's finding, its disposal included; so is a unit read through a context that cannot reach its provider |
+| `test-quality-review-agent` | Everything about tests: missing test files and test directories, tests the change deletes, weakens or skips, test patterns, coverage of success, failure and edge cases, and test anti-patterns |
+| `code-simplicity-review-agent` | YAGNI: features, options and extension points nothing needs yet; abstractions, packages, layers and state management units the change does not need; complex logic (deep nesting, tangled conditionals, clever code, long build methods); redundant checks and defensive code |
+| `pr-readiness-review-agent` | Formatter and analyzer output; debug artifacts (debug prints and logging, debug flags, TODO and FIXME markers, commented-out code, hardcoded secrets, merge conflict markers, debug-only imports); commit hygiene |
+
+**Which agents are in the run.** The caller lists them in your task prompt under
+**Reviewers in this run**. A lane whose owner is not in that list is covered by
+`vgv-review-agent`, so a smaller review never silently drops a check. With no list, you are
+the only reviewer: `vgv-review-agent` covers every lane, and any other agent covers its own.
+
+An agent with no row in this table, such as one a project adds, owns no lane: it reviews what
+its own definition asks, and the lane owners still report their checks.
+
+**One problem, two lanes.** When one piece of code breaks rules in two lanes, each owner
+reports its own part. Business logic in a widget that also has no test is an architecture
+finding (move the logic) and a tests finding (add the test), and their fixes differ.
+
+**Stay in your lane in every field.** A finding's `title`, `why`, and `fix` cover only your
+lane's part. Never fold another lane's problem into yours: no "remove the unused parameters
+and the commented-out code", no simplification whose fix is to make state immutable, no
+disposal or error-handling fix that moves code to another layer or changes where an object is
+created or provided, no simplification of code that
+belongs in another layer: it gets simplified when it moves. When the only fix you can name belongs
+to another lane, leave the finding to that lane.
+
 ## 1 — Write the detailed report
 
 Write your full report to `<RAW_DIR>/<name>.md` (create the directory if needed) — e.g. with

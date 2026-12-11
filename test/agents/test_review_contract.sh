@@ -9,7 +9,9 @@
 # version. This script fails when:
 #   - the agents' Output Instructions sections differ beyond the block heading;
 #   - an agent's block names different header or finding fields, or names them
-#     in a different order, than the instructions file's block.
+#     in a different order, than the instructions file's block;
+#   - an agent has no `## Lane` section, or the instructions file's lanes table
+#     has no row for it.
 #
 # It checks the real repository first, then runs the same check against
 # mutated copies to prove it catches drift.
@@ -106,6 +108,19 @@ check_contract() {
     status=1
   fi
 
+  local name
+  for file in "${AGENTS[@]}"; do
+    name="$(basename "$file" .md)"
+    if ! grep -q '^## Lane$' "$root/$file"; then
+      echo "  $file: no '## Lane' section"
+      status=1
+    fi
+    if ! grep -qF "| \`$name\` |" "$root/$INSTRUCTIONS"; then
+      echo "  $INSTRUCTIONS: the lanes table has no row for $name"
+      status=1
+    fi
+  done
+
   return "$status"
 }
 
@@ -187,6 +202,20 @@ test_different_heading_only_passes() {
   rm -rf "$dir"
 }
 
+test_lane_section_removed_fails() {
+  local dir; dir="$(copy_fixture)"
+  replace_line "$dir/${AGENTS[1]}" "## Lane" "## Scope"
+  expect "an agent without a Lane section fails" fail "$dir"
+  rm -rf "$dir"
+}
+
+test_lane_row_removed_fails() {
+  local dir; dir="$(copy_fixture)"
+  replace_line "$dir/$INSTRUCTIONS" "| \`test-quality-review-agent\` |" ""
+  expect "an agent missing from the lanes table fails" fail "$dir"
+  rm -rf "$dir"
+}
+
 test_missing_agent_file_fails() {
   local dir; dir="$(copy_fixture)"
   rm "$dir/${AGENTS[3]}"
@@ -202,6 +231,8 @@ test_rule_text_changed_in_one_agent_fails
 test_field_added_to_instructions_only_fails
 test_header_key_renamed_fails
 test_different_heading_only_passes
+test_lane_section_removed_fails
+test_lane_row_removed_fails
 test_missing_agent_file_fails
 echo ""
 
