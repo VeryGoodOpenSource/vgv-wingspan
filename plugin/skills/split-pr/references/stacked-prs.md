@@ -57,21 +57,45 @@ The output lists the branches from trunk upward. If the order is wrong, fix it w
 
 ### Open the pull requests
 
+`gh stack submit` pushes every branch and creates a pull request per branch, each targeting
+the branch below it, wired together as a stack on GitHub.
+
+Bare `submit` opens an editor to set each pull request's title and description. **A shell tool
+cannot drive that editor** — there is no terminal to type into, so the command either hangs or
+exits on an empty buffer, and the titles the caller supplied never arrive. Only a human at a
+real terminal should run it that way.
+
+Submit non-interactively instead, then write the supplied titles and bodies onto the pull
+requests it created:
+
 ```bash
-gh stack submit
+gh stack submit --auto
+gh stack view
 ```
 
-This pushes every branch and creates a pull request per branch, each targeting the branch below it, wired together as a stack on GitHub.
+`--auto` creates every pull request as a draft with a generated title. Restore the real one
+per branch, reading the numbers from `gh stack view`:
 
-Run it **without `--auto`**. In an interactive terminal `submit` opens an editor where each pull request's title and description can be set, which is where the titles and bodies the caller supplied go. `--auto` skips that editor and substitutes auto-generated titles, discarding the approved ones — reach for it only in a non-interactive session, and say so when you do.
+```bash
+gh pr edit <number> --title "<title>" --body "<body>"
+```
+
+Then take them out of draft, once the titles are right and not before:
+
+```bash
+gh pr ready <number>
+```
 
 | Flag | Effect |
 | ---- | ------ |
-| none | Interactive editor. New pull requests default to ready for review. |
-| `--auto` | No editor, auto-generated titles, created as drafts. |
-| `--open` | Mark new and existing pull requests ready for review. Pair with `--auto` to avoid drafts. |
+| none | Interactive editor. Needs a human at a terminal. New pull requests default to ready for review. |
+| `--auto` | No editor, auto-generated titles, created as drafts. The only form a shell tool can use. |
+| `--open` | Mark new and existing pull requests ready for review. Pairs with `--auto` to skip the draft state — leave it off when the titles still need fixing. |
 
-To publish only part of the stack, deselect branches in the editor with `Ctrl+X`. Deselecting a branch also deselects everything above it, since a pull request cannot target an unpublished branch.
+To publish only part of the stack, submit the branches you want and leave the rest off the
+stack until their turn. In the interactive editor a human can deselect with `Ctrl+X`;
+deselecting a branch also deselects everything above it, since a pull request cannot target
+an unpublished branch.
 
 ### What the user gets
 

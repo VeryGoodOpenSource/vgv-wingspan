@@ -50,7 +50,7 @@ This may be a branch name, a pull request number or URL, or empty.
 | Argument | Action |
 | -------- | ------ |
 | Branch name | Use it as `SOURCE_BRANCH`. |
-| PR number or URL | Resolve the head branch and target branch from the platform (`gh pr view <ref> --json headRefName,baseRefName`). |
+| PR number or URL | Resolve the head branch and target branch from the platform (`gh pr view <ref> --json headRefName,baseRefName`). The head branch may not exist locally — Step 1 fetches it. |
 | Empty | Use the current branch as `SOURCE_BRANCH`. |
 
 ## Step 1: Validate preconditions
@@ -71,6 +71,19 @@ Stop and tell the user if any of these hold:
 
 Store the detected base as `BASE_BRANCH`, overriding it with the pull request's target branch when Step 0 resolved one.
 
+Fetch first, so every ref below resolves against current remote state:
+
+```bash
+git fetch origin
+```
+
+When Step 0 resolved the branch from a pull request, it may not exist locally. Fetch it by
+name and use the remote-tracking ref when there is no local branch:
+
+```bash
+git rev-parse --verify <SOURCE_BRANCH> || git fetch origin <SOURCE_BRANCH>:<SOURCE_BRANCH>
+```
+
 Record the source tip, so Step 6 can prove it never moved:
 
 ```bash
@@ -78,12 +91,6 @@ git rev-parse <SOURCE_BRANCH>
 ```
 
 Store it as `SOURCE_SHA`.
-
-Fetch so the comparison runs against current refs:
-
-```bash
-git fetch origin
-```
 
 ## Step 2: Inventory the diff
 
@@ -93,7 +100,17 @@ ${CLAUDE_SKILL_DIR}/scripts/split-inventory.sh <BASE_BRANCH> <SOURCE_BRANCH>
 
 The script reports `MEANINGFUL_LINES`, `GENERATED_LINES`, and a per-file record of added and deleted lines classified as `source` or `generated`. Use `MEANINGFUL_LINES` for every size judgment — generated output inflates a diff without adding anything for a reviewer to read.
 
+Store the reported `MERGE_BASE`. **Every branch in the stack is built from it, not from the
+tip of `BASE_BRANCH`** — see Step 5 for why.
+
 If `MEANINGFUL_LINES` is under 500, say so and ask whether the user still wants to split. A small branch usually should not be.
+
+The script also reports `BASE_AHEAD`, the number of commits the base gained since the fork
+point, and a `BASE_TOUCHED` section listing the files it changed there that this branch also
+changes. When `BASE_TOUCHED` is not empty, tell the user before going further: those files
+will conflict when the stack merges, because both sides edited them. That is the correct
+outcome — git resolves it at merge time — but the user should know which files are involved
+and may prefer to rebase the source branch onto the base first and re-run the split.
 
 Then read the diff itself:
 
@@ -153,11 +170,21 @@ Tell the user the source branch is left untouched and that every group lands on 
 
 Each branch starts from the branch below it, not from the base. That is what makes the result a stack: every pull request shows only its own changes rather than repeating everything underneath.
 
-For the first group:
+The bottom of the stack starts from `MERGE_BASE` — the fork point — and **not** from the tip
+of `BASE_BRANCH`:
 
 ```bash
-git checkout -b <branch-1> <BASE_BRANCH>
+git checkout -b <branch-1> <MERGE_BASE>
 ```
+
+This matters whenever the base moved after the branch forked. The groups are populated by
+checking files out of the source branch, which writes that branch's version of the file
+wholesale. Rooted at the base tip, a file that both sides changed comes back as the source
+branch's copy, and the base's own commit to it is silently reverted — the stack looks
+complete, every branch builds, and the loss shows up in nobody's diff. Rooted at the fork
+point, the same file is a genuine two-sided change: git three-way merges it, and a real
+conflict surfaces at merge time instead of a silent revert. Step 2's `BASE_TOUCHED` lists
+exactly which files this applies to.
 
 For each subsequent group:
 
@@ -208,6 +235,19 @@ git diff <top-branch> <SOURCE_BRANCH> --stat
 ```
 
 Empty output means the stack reproduces the original exactly. Anything listed is a change that reached no group. Account for every line: generated files left out on purpose belong here, an overlooked source file is a bug in the split. Report whatever remains either way.
+
+That check compares the stack against the source branch, so on its own it cannot see work
+the stack dropped from the **base**. Check that separately, against the fork point:
+
+```bash
+git diff <MERGE_BASE> <BASE_BRANCH> --name-only
+git diff <MERGE_BASE> <top-branch> --name-only
+```
+
+No file may appear in the first list and not the second unless the source branch never
+touched it. A file the base changed that the stack now reverts to its pre-fork state is the
+failure Step 5's root guards against; if one appears here, the stack was built from the
+wrong commit and has to be rebuilt from `MERGE_BASE`.
 
 Report any branch you could not verify, and why.
 
