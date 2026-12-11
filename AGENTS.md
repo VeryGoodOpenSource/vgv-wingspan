@@ -23,6 +23,7 @@ test/                  # Script tests CI runs; kept out of plugin/ so they don't
   hooks/
     test_recommend_plugins.sh     # Tests for the hook's detection and output logic
     test_recommendation_android_cli.sh  # Tests for the shipped android-cli rule
+    test_recommendation_flutter.sh  # Tests for the shipped Flutter rule
     test_recommendation_xcode.sh  # Tests for the shipped xcode rule
     lib/
       test_helpers.sh             # Shared fixtures and assertions, sourced by the test files
@@ -237,7 +238,7 @@ A `PreToolUse` hook runs on every `Read`, `Glob`, or `Grep` call. It detects the
 | `scaffold`          | Optional. Set `false` when the plugin ships no project-creation skill; `/create` then never routes to it |
 | `detect.file`       | Exact file path whose presence signals the project type        |
 | `detect.files`      | Space-separated shell globs — greps inside every matching file for `pattern` |
-| `detect.dir`        | Directory searched recursively; pairs with `detect.include`    |
+| `detect.dir`        | Directory searched recursively in a Git work tree; pairs with `detect.include` |
 | `detect.include`    | Space-separated filename globs (`*.kt *.java`) limiting the `dir` search; no spaces inside a glob |
 | `detect.pattern`    | Regex grep pattern to confirm the match                        |
 | `verificationSkill` | Optional. Skill the `/build` and `/hotfix` ship gate delegates to when this file's `detect` matches and the skill is installed |
@@ -245,7 +246,7 @@ A `PreToolUse` hook runs on every `Read`, `Glob`, or `Grep` call. It detects the
 | `marketplace`       | GitHub `owner/repo` for the marketplace registry               |
 | `description`       | One-line summary shown in the recommendation                   |
 
-Within one `detect` entry the precedence is `file`, then `files`, then `dir`. Keep `detect.dir` narrow: the hook does not exclude `build/` or `node_modules/`, and the search runs on every matched tool call until a recommendation is emitted.
+Within one `detect` entry the precedence is `file`, then `files`, then `dir`. Keep `detect.dir` narrow. Inside a Git work tree, the hook searches with `git grep --untracked`, which honors Git ignore rules such as `.gitignore` and skips directory symlinks. Outside a Git work tree, the hook skips `dir` entries. The search runs on every matched tool call until a recommendation is emitted.
 
 **Adding a new recommendation:** Drop a JSON file in `plugin/hooks/recommendations/` following the format above. No code changes required. All matching files are evaluated.
 

@@ -7,7 +7,6 @@
     {
       "dir": ".",
       "include": "pubspec.yaml",
-      "excludeDirs": ".git node_modules .dart_tool .pub-cache Pods",
       "pattern": "."
     }
   ],
