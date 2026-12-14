@@ -75,6 +75,12 @@ Instead, extract what's needed from the brainstorm and run targeted searches:
    - Example: If planning a new repository, search for existing repository patterns in the relevant package.
    - Example: If planning a new state management unit, search for existing implementations in the same feature area.
 3. **Read referenced files**: Read any specific files called out in the brainstorm as relevant context.
+4. **Project planning tool**: Look for a spec-driven planning tool the project already uses,
+   such as OpenSpec or Spec Kit. Signals: a folder the tool owns at the repository root, its
+   skills or commands installed in the project, or `CLAUDE.md`/`AGENTS.md` naming it as the
+   home of plans and specs. Announce "Found planning tool: [name]" and read its existing
+   specs and in-flight changes as research. If the signals are unclear, ask with
+   **AskUserQuestion**: plan in that tool (Recommended), or in `docs/plan/`.
 
 #### 1.1.1 Research decision
 
@@ -180,6 +186,13 @@ the user declines to publish, run it then, before the plan continues as a local 
 
 Write the file, then check it against the formatting and pre-submission rules in
 [plan authoring](references/plan-authoring.md).
+
+**When the project has a planning tool** (found in Step 1.1), the plan lives in that tool,
+not in `docs/plan/`. Create it through the tool's own skill or CLI when one is installed,
+otherwise in the layout its documentation gives. Keep this skill's research, success
+criteria, and plan review: carry the criteria and phases into the tool's files. Run the
+tool's own validation if it has one, and fix what it reports before presenting options.
+The tool's change path replaces the plan file path everywhere below.
 
 ## Output Format
 
