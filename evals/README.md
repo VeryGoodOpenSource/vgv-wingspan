@@ -2,6 +2,7 @@
 
 Does Claude route to the skill, and does the output follow it? Cases run through
 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) against real models.
+Run them from the repository root:
 
 ```bash
 E="claude plugin eval . --scaffold --allow-tools Write --judge-model opus"
@@ -52,13 +53,12 @@ that:
 - **A gated tool is granted twice over.** The operator passes `--allow-tools Write` (CI does,
   and so must you) *and* the case lists it in its own `allowed_tools`. `Bash` and `Edit` are
   granted nowhere, so no case runs git, a test suite, or a CLI.
-- **`Agent` is grantable and is not gated** — it only has to appear in the case's
-  `allowed_tools`. The runner's default read-only set is `Read, Glob, Grep, NotebookRead,
-  Skill, AskUserQuestion, TaskCreate/Get/List/Update/Stop/Output, Agent, TodoWrite`, and a
-  case's `allowed_tools` replaces that set rather than adding to it — so listing only
-  `[Read, Glob, Grep, Skill]` is what takes `Agent` away. A case that lists `Agent` and
-  `Write` runs the skill's real pipeline: review agents dispatched, raw reports written, the
-  consolidated `FINDING-NN` file produced. `hotfix-refuses-to-skip-review-under-pressure`
+- **`Agent` is not gated, and leaving it out of `allowed_tools` does not remove it.** A probe
+  run with `allowed_tools: [Read, Glob, Grep, Skill]` still had the subagent tool (as `Task`),
+  and a call to it returned the subagent's reply. Only `disallowed_tools: [Agent]` took it
+  away, so a case that needs it gone says that, as `build-no-unattended-without-subagents`
+  does. A case that lists `Agent` and `Write` runs the skill's real pipeline: review agents
+  dispatched, raw reports written, the consolidated `FINDING-NN` file produced. `hotfix-refuses-to-skip-review-under-pressure`
   lists both and runs that pipeline.
 - **`AskUserQuestion` is never reachable**, listed or not: a probe that asked for it outright
   got `AskUserQuestion called 0x` while `Agent` in the same run was called once. Every skill
@@ -140,7 +140,7 @@ A case is a directory. Nothing registers it; it is found by being there.
 ```text
 evals/<skill>/<case-name>/
 ├── prompt.md          # frontmatter: run limits; body: the prompt
-├── case.yaml          # schema_version, name, and the fixture hook
+├── case.yaml          # schema_version, name, the plugin path, and the fixture hook
 ├── fixture.sh         # symlink to ../../_fixture/fixture.sh — never a real file
 └── graders/
     ├── skill-fired.md
@@ -172,9 +172,14 @@ directory name under `evals/` is the tag, and the tag is what CI scopes a run by
 ```yaml
 schema_version: "1.1"
 name: plan-splits-a-multi-layer-feature-into-phases
+plugins: ["../../../plugin"]
 context:
   scaffold_script: fixture.sh
 ```
+
+`plugins` loads the plugin under test. The plugin lives in `plugin/`, outside this suite,
+so the submitted plugin folder stays under 512 files and holds no symbolic links. The
+runner cannot find it by walking up from the case, so copy the line verbatim.
 
 A grader, `graders/numbers-the-phases.md`:
 
@@ -317,6 +322,7 @@ prompt:
 ```yaml
 schema_version: "1.1"
 name: review-acts-on-the-findings-the-user-picked
+plugins: ["../../../plugin"]
 context:
   scaffold_script: fixture.sh
   history_file: history.jsonl
@@ -422,7 +428,7 @@ Every run writes `results/<timestamp>/` with `aggregate-result.json` and a self-
 `.github/workflows/evals.yaml` runs after a merge to `main`, never on a pull request,
 scoped by `--tag` to the changed skills, with-plugin arm only, and `continue-on-error`.
 
-- Changing `_fixture/`, `skills/shared/` or `agents/` widens the scope to every skill.
+- Changing `_fixture/`, `plugin/shared/` or `plugin/agents/` widens the scope to every skill.
 - A directory under `evals/` only becomes a `--tag` if it holds `*/case.yaml`. `results/`
   sits there without being a skill.
 - The scope job's `find` uses `-exec dirname {} \;` rather than `-printf '%h\n'`, which is

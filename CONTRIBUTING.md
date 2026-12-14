@@ -12,16 +12,16 @@ First of all, thank you for taking the time to contribute! 🎉👍 Before you d
 
 | Contribution | Where |
 | ------------ | ----- |
-| **New skill** | `skills/<skill-name>/SKILL.md` |
-| **Improve an existing skill** | Edit the relevant `skills/*/SKILL.md` or `reference.md` |
-| **Hooks** | `hooks/` directory |
+| **New skill** | `plugin/skills/<skill-name>/SKILL.md` |
+| **Improve an existing skill** | Edit the relevant `plugin/skills/*/SKILL.md` or `reference.md` |
+| **Hooks** | `plugin/hooks/` directory |
 | **Bug reports & feature requests** | [GitHub Issues](https://github.com/VeryGoodOpenSource/vgv-wingspan/issues) |
 
 ## Adding a New Skill
 
 ### 1. Create the skill file
 
-Create `skills/<skill-name>/SKILL.md`. The file must begin with YAML frontmatter:
+Create `plugin/skills/<skill-name>/SKILL.md`. The file must begin with YAML frontmatter:
 
 ```yaml
 ---
@@ -47,11 +47,11 @@ After the frontmatter, structure the file as:
 
 ### 2. Update `plugin.json` tags
 
-Add relevant keywords to the `keywords` array in `.claude-plugin/plugin.json`.
+Add relevant keywords to the `keywords` array in `plugin/.claude-plugin/plugin.json`.
 
 ### 3. Update the README skills table
 
-Add a row to the skills table in `README.md`:
+Add a row to the skills table in `plugin/README.md`:
 
 ```markdown
 | **Skill Name** | `/skill-name <args>` | Short description of what the skill covers |
@@ -70,7 +70,7 @@ Create one case directory per prompt under `evals/<skill-name>/`. See [Eval Case
 Evals ask one question: does Claude route to the skill, and does the output follow it?
 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) runs every case twice,
 once with this plugin loaded and once with no plugin at all, so a grader that passes in both
-arms is measuring the model rather than the skill.
+arms is measuring the model rather than the skill. Run it from the repository root:
 
 ```bash
 claude plugin eval . --scaffold
@@ -79,7 +79,8 @@ claude plugin eval . --scaffold
 Adding a skill means adding an `evals/<skill>/<case-name>/` directory per case, each with a
 `prompt.md`, a `case.yaml`, and one file per grader under `graders/`. There is no central
 registry to update — cases are discovered from the tree — and the new case's `fixture.sh` is
-a symlink to `evals/_fixture/fixture.sh`.
+a symlink to `evals/_fixture/fixture.sh`. Its `case.yaml` loads the plugin with
+`plugins: ["../../../plugin"]`, because the suite lives outside `plugin/`.
 
 [evals/README.md](evals/README.md) is the single source of truth — the case format, the
 grader reference, prerequisites, what makes a case worth having, and what these evals
@@ -114,7 +115,7 @@ Every section you write gets one of three verdicts.
   agent set to dispatch
 - VGV opinions the model would not reach by default — tests are non-negotiable, YAGNI, one
   implementation phase per context window, clear-context handoff offered first
-- Harness facts — **AskUserQuestion**, `$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`, the skill
+- Harness facts — **AskUserQuestion**, `$ARGUMENTS`, `${CLAUDE_PLUGIN_ROOT}`, the skill
   directory boundary, `allowed-tools` patterns
 - Safety rules — never push without approval, never stage secret files
 
@@ -158,63 +159,48 @@ all; removing them cut roughly 2,400 tokens from every request.
 
 ### The skill directory boundary
 
-A skill can only reference files inside its own directory. Paths that escape the skill folder (e.g., `../shared/references/foo.md`) will fail validation with a `reference-exists` error. This applies to both markdown reference links and script paths in `!` blocks.
+A markdown link in a `SKILL.md` can only point at a file inside its own skill directory. `skills_lint` fails any other target with a "Linked file does not exist" error, including a link to `../shared/references/foo.md` and a link written as `${CLAUDE_PLUGIN_ROOT}/…`. Name files outside the skill directory as plain text in a code span, as the next section shows.
 
 ### Sharing content across skills
 
-When multiple skills need the same content (templates, instructions, procedures), store the canonical file in `skills/shared/` and create a **symlink** inside each skill that needs it.
+When multiple skills need the same content (templates, instructions, procedures), store one canonical file in `plugin/shared/`. Skills and agents name it with `${CLAUDE_PLUGIN_ROOT}/shared/…`. There are no per-skill copies and no symlinks, so a harness installs the file once.
+
+`tool/check-plugin-paths.sh` runs in CI and fails on a symlink under `plugin/`, a file under `plugin/skills/` named like a shared file, a bare `references/` or `scripts/` path to a shared file, a relative markdown link that does not resolve, and a `${CLAUDE_PLUGIN_ROOT}/…` path with no file behind it.
 
 **Directory layout:**
 
 ```text
-skills/
+plugin/
   shared/
     references/
       validate-and-fix.md          # canonical file
     scripts/
       detect-base-branch.sh        # canonical file
-  build/
-    references/
-      validate-and-fix.md -> ../../shared/references/validate-and-fix.md
-    SKILL.md
-  hotfix/
-    references/
-      validate-and-fix.md -> ../../shared/references/validate-and-fix.md
-    SKILL.md
+  skills/
+    build/SKILL.md                 # names ${CLAUDE_PLUGIN_ROOT}/shared/references/validate-and-fix.md
+    hotfix/SKILL.md                # same
 ```
 
-**Creating a symlink:**
-
-```bash
-# From the repo root
-ln -s ../../shared/references/validate-and-fix.md skills/build/references/validate-and-fix.md
-```
-
-**Referencing in SKILL.md** — always use the local path:
+**Referencing in SKILL.md and agents** — write the path in a code span, not a markdown link, and word the sentence so it reads well with the path in place of the link text:
 
 ```markdown
-Follow the [validation and fix procedure](references/validate-and-fix.md).
+Follow the validation and fix procedure (`${CLAUDE_PLUGIN_ROOT}/shared/references/validate-and-fix.md`).
 ```
 
-Never reference `../shared/` directly in a SKILL.md — the symlink makes the shared file appear local.
+A reference file under a skill (`plugin/skills/<skill>/references/`) is read as plain text: nothing substitutes `${CLAUDE_PLUGIN_ROOT}` in it, and other harnesses copy the skill folder without `plugin/shared/`, so a relative link out of the skill breaks there. Name the shared file by its file name in such a file, and give its `${CLAUDE_PLUGIN_ROOT}/shared/…` path in the skill's `SKILL.md`.
+
+**Adding a shared file:** put it under `plugin/shared/` and reference it as above. Nothing else needs registering. A file that only one skill uses stays in that skill's own `references/` and is linked with a normal relative link.
 
 ### Shared scripts
 
-The same boundary rule applies to scripts. Store canonical scripts in `skills/shared/scripts/`, symlink into each skill's `scripts/` directory, and reference them with an absolute path via `${CLAUDE_SKILL_DIR}`.
+Store canonical scripts in `plugin/shared/scripts/` and call them by their full `${CLAUDE_PLUGIN_ROOT}` path.
 
-**Example — adding a shared script to a skill:**
-
-```bash
-mkdir -p skills/my-skill/scripts
-ln -s ../../shared/scripts/detect-base-branch.sh skills/my-skill/scripts/detect-base-branch.sh
-```
-
-**Referencing in SKILL.md** — use `${CLAUDE_SKILL_DIR}` in the skill body (substitutes to an absolute path at skill-load time) and a `*` glob in `allowed-tools` (frontmatter patterns do not substitute variables) to skip the per-invocation permission prompt:
+**Referencing in SKILL.md** — use `${CLAUDE_PLUGIN_ROOT}` in the skill body (substituted to an absolute path at skill-load time), and a `*/<script-name>` glob in `allowed-tools` to skip the per-invocation permission prompt. Do not write `${CLAUDE_PLUGIN_ROOT}` in `allowed-tools`: `vgv_ai_cli` copies frontmatter as written, so other harnesses would get it unsubstituted:
 
 ```yaml
 ---
 name: my-skill
-allowed-tools: Bash(*/scripts/detect-base-branch.sh)
+allowed-tools: Bash(*/detect-base-branch.sh)
 ---
 ```
 
@@ -222,7 +208,7 @@ allowed-tools: Bash(*/scripts/detect-base-branch.sh)
 Run the detection script:
 
 ```bash
-${CLAUDE_SKILL_DIR}/scripts/detect-base-branch.sh
+${CLAUDE_PLUGIN_ROOT}/shared/scripts/detect-base-branch.sh
 ```
 ````
 
@@ -262,15 +248,15 @@ session and exercise it before you commit.
 
 ### Load your local copy
 
-From the repository root, launch Claude Code pointed at this directory:
+From the repository root, launch Claude Code pointed at the plugin folder:
 
 ```bash
-claude --plugin-dir .
+claude --plugin-dir plugin
 ```
 
 `--plugin-dir` loads the plugin for that session only, needs no install or
 marketplace, and overrides any marketplace-installed copy of the same plugin.
-`${CLAUDE_PLUGIN_ROOT}` (used in `hooks/hooks.json`) resolves to the directory
+`${CLAUDE_PLUGIN_ROOT}` (used in `plugin/hooks/hooks.json`) resolves to the directory
 you pass, so the hook script paths resolve correctly.
 
 ### Verify each component loaded
@@ -291,9 +277,9 @@ rm -f /tmp/wingspan-recommend-plugins-*
 
 ### Iterate on changes
 
-After editing a `SKILL.md` or `hooks/hooks.json`, **restart the
-`claude --plugin-dir .` session** to guarantee the change is picked up. Changes
-to `.claude-plugin/plugin.json` always require a restart. Edits to the hook
+After editing a `SKILL.md` or `plugin/hooks/hooks.json`, **restart the
+`claude --plugin-dir plugin` session** to guarantee the change is picked up. Changes
+to `plugin/.claude-plugin/plugin.json` always require a restart. Edits to the hook
 `.sh` scripts take effect on the next matching tool call with no restart, since
 each hook runs the script fresh.
 
@@ -301,7 +287,7 @@ each hook runs the script fresh.
 
 To mimic the marketplace install flow without pushing anything, register a
 throwaway local marketplace. Create `.claude-plugin/marketplace.json` in a temp
-directory with an **absolute** path to this repo:
+directory with an **absolute** path to this repo's `plugin/` folder:
 
 ```jsonc
 // /tmp/vgv-test-marketplace/.claude-plugin/marketplace.json
@@ -311,7 +297,7 @@ directory with an **absolute** path to this repo:
       "name": "vgv-wingspan",
       "source": {
         "type": "directory",
-        "path": "/ABSOLUTE/path/to/wingspan"
+        "path": "/ABSOLUTE/path/to/wingspan/plugin"
       }
     }
   ]
@@ -330,7 +316,7 @@ Then, inside a session:
 Run the same check CI runs, from the repository root:
 
 ```bash
-claude plugin validate .
+claude plugin validate plugin
 ```
 
 This validates the manifest, skill frontmatter, hook JSON, and file references.
@@ -340,10 +326,10 @@ It is static, so it confirms structure but does not replace the live checks abov
 
 | Symptom | Likely cause | Fix |
 | ------- | ------------ | --- |
-| Skill missing from `/help` | Invalid frontmatter | Run `claude plugin validate .` and fix the reported error |
-| Hook never fires | `jq` not installed, marker file left over, or script lacks `+x` / a shebang | Install `jq`; remove the `/tmp/wingspan-recommend-plugins-*` marker; `chmod +x` the script |
-| Skill references a shared file that 404s | Symlink missing or points outside the skill directory | Recreate the symlink per [Sharing content across skills](#sharing-content-across-skills) |
-| `${CLAUDE_PLUGIN_ROOT}` not resolving | Session not launched via `--plugin-dir` (or restart pending) | Restart with `claude --plugin-dir .` from the repo root |
+| Skill missing from `/help` | Invalid frontmatter | Run `claude plugin validate plugin` and fix the reported error |
+| Hook never fires | `jq` not installed, marker file left over, or `bash` not on the PATH | Install `jq`; remove the `/tmp/wingspan-recommend-plugins-*` marker; put `bash` on the PATH (on Windows, Git Bash) |
+| Skill references a shared file that 404s | The `${CLAUDE_PLUGIN_ROOT}/shared/…` path is misspelled or the file moved | Run `bash tool/check-plugin-paths.sh`; see [Sharing content across skills](#sharing-content-across-skills) |
+| `${CLAUDE_PLUGIN_ROOT}` not resolving | Session not launched via `--plugin-dir` (or restart pending) | Restart with `claude --plugin-dir plugin` from the repo root |
 | Local marketplace won't install | `source.path` is relative | Use an absolute path in `marketplace.json` |
 
 ## CI Checks
@@ -355,8 +341,8 @@ Every pull request runs the following checks automatically:
 | Markdown lint | Lints all `*.md` files | `config/custom.markdownlint.jsonc` |
 | Spelling | Runs cspell on all `*.md` files | `config/cspell.json` |
 | Skills lint | Validates every skill's `SKILL.md` frontmatter, structure, and links via VGV's `skills_lint` reusable workflow | `skills_lint.yaml` |
-| Plugin validation | Validates plugin manifests via Claude Code CLI, and checks every eval case's `fixture.sh` is the expected symlink | `claude plugin validate .` |
-| Script tests | Runs the hook script's own test suite | `hooks/test_recommend_plugins.sh` |
+| Plugin validation | Validates plugin manifests via Claude Code CLI, checks plugin paths resolve and nothing is symlinked or copied, and checks every eval case's `fixture.sh` is the expected symlink | `claude plugin validate --strict plugin`, `tool/check-plugin-paths.sh` |
+| Script tests | Runs every hook test suite, checks the review agents' findings block has not drifted, and tests the plugin path check | `test/hooks/test_*.sh`, `test/agents/test_review_contract.sh`, `test/tool/test_check_plugin_paths.sh` |
 
 Evals do **not** run on a pull request. They call real models, so they run after a merge to
 `main` instead, scoped to the skills that changed:
