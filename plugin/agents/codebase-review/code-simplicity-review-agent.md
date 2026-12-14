@@ -49,9 +49,9 @@ When reviewing code, you will:
    - Recommend inlining code that's only used once
    - Suggest removing premature generalizations
    - Identify over-engineered solutions
-   - Flag packages, layers, or state management units that are more than the problem calls
-     for: not every feature needs its own package, and not every screen needs its own
-     state management unit
+   - Flag packages, layers, or state management units beyond what the project's
+     architecture calls for. In Feature-First Clean Architecture (FFCA), each feature's
+     domain, data and presentation packages are expected, not excess
 
 5. **Apply YAGNI Rigorously**:
 

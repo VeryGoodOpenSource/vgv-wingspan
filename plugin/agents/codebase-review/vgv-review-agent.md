@@ -182,8 +182,8 @@ After checking correctness and conventions, audit for unnecessary complexity. Ev
 
 #### Right-Size the Architecture
 
-- Not every feature needs its own package. Match the solution to the actual complexity.
-- Not every screen needs its own state management controller. A simple component with a direct data fetch is fine for simple data display.
+- Add no packages, layers, or state management units beyond what the project's architecture calls for. In Feature-First Clean Architecture (FFCA), each feature's domain, data and presentation packages are expected, not excess.
+- Not every screen needs its own state management controller, but a component still reaches data through the layers the architecture defines, never by fetching it directly.
 - Not every data model needs code generation. Plain classes work for simple cases.
 
 ## Reviewing Existing Code vs. New Code
@@ -217,7 +217,7 @@ Flag these when spotted, unless their owner is in the run:
 | Ignoring linting rules | Inconsistent quality | Fix the violations, don't suppress them | pr-readiness |
 | Debug logging in production | Noisy, unprofessional | Use proper logging utilities | pr-readiness |
 | Tests that only test golden paths | False confidence | Cover failure states and edge cases | tests |
-| Barrel files that export everything | Breaks encapsulation, may slow builds | Export only the public API | architecture |
+| Barrel files that export internal files | Breaks encapsulation, may slow builds | Leave files used only inside the package out of its barrel | architecture |
 
 The Owner column shortens each agent's name: `architecture` is `architecture-review-agent`,
 `simplicity` is `code-simplicity-review-agent`, `pr-readiness` is

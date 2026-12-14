@@ -90,7 +90,7 @@ For each new or modified package, verify:
 - [ ] Single, clear responsibility (not a grab-bag package)
 - [ ] UI packages are separate from business logic packages
 - [ ] No unnecessary dependencies on other packages
-- [ ] Exports only its public API, not every file it holds
+- [ ] Exports nothing meant to stay internal: a file used only inside the package is not in its barrel
 
 ## Output Format
 
