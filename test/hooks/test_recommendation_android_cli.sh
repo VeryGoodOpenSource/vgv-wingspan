@@ -249,12 +249,14 @@ test_android_native_channel_code() {
   # Each keyword alone, so no alternative in the pattern is masked by another.
   local keyword
   for keyword in MethodChannel EventChannel BasicMessageChannel PlatformView configureFlutterEngine; do
+    git -C "$TEST_DIR" init -q
     add_project_file "android/app/src/main/kotlin/dev/flutter/app/MainActivity.kt" "package dev.flutter.app
 
 // $keyword"
     assert_recommended "android-cli" "recommends on '$keyword' alone"
   done
 
+  git -C "$TEST_DIR" init -q
   add_project_file "android/app/src/main/java/dev/flutter/app/MainActivity.java" "package dev.flutter.app;
 
 import io.flutter.embedding.android.FlutterActivity;
@@ -270,6 +272,7 @@ test_android_plain_app_generated_files_not_recommended() {
   echo "test: android-cli not recommended for the files Flutter generates"
   setup
   use_real_recommendation "android-cli"
+  git -C "$TEST_DIR" init -q
   add_project_file "android/app/src/main/kotlin/dev/flutter/app/MainActivity.kt" "package dev.flutter.animations
 
 import io.flutter.embedding.android.FlutterActivity
