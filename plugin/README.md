@@ -66,6 +66,8 @@ Execute the plan — write code, write tests, run quality review, and open a PR:
 
 Given a planned issue (`/build #123`), it builds the first open, unblocked phase and opens a PR that closes it.
 
+At the end, it proposes edits to your `CLAUDE.md` or `AGENTS.md` from what the run taught it: review findings that kept coming back, decisions you overrode, conventions it had to discover. Nothing is written without your approval, and `/debrief` does the same.
+
 ### 4. `/review`
 
 Runs specialized agents in parallel — VGV standards, architecture, test quality, and simplicity. Findings land in one consolidated report with stable `FINDING-NN` ids, and the chat summary mirrors it so you can act on any finding by number. Catches issues before they reach PR.

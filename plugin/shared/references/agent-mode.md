@@ -52,6 +52,9 @@ Some questions are not choices between options, and agent mode does not answer t
   create. Take the option that keeps the work local and reversible, even when another
   option is marked recommended, unless the agent-mode request explicitly allows that
   action (for example "agent mode, push and open the PR"). Record the decision either way.
+- **Edits to the project's agent docs.** The learnings `/build` and `/debrief` propose for
+  `CLAUDE.md` or `AGENTS.md` are listed in the final reply, never written, per
+  session learnings (`${CLAUDE_PLUGIN_ROOT}/shared/references/session-learnings.md`). They are not decisions and do not go in the log.
 - **Handoffs that wait for a human.** A "Clear context and …" option ends the run until a
   human types `/clear`. When that option is the recommended one, do not swap it for one
   that continues in this context: end the skill and record the next step in the log. In

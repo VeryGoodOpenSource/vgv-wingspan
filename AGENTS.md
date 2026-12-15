@@ -76,6 +76,7 @@ plugin/                # The plugin folder: everything the plugin loads, and all
       review-consolidation.md    # Verify quotes, deduplicate, order, and number findings
       review-dispatch.md         # Caller-side procedure for launching review agents
       review-report-template.md  # Shape of the consolidated report
+      session-learnings.md       # Turn what a run taught into approved edits to the agent docs
       validate-and-fix.md        # Run linter and tests, fix, retry up to 3 times
     scripts/           # detect-base-branch.sh, detect-review-scope.sh
   skills/                # User-invocable and supporting skills (one dir per skill)
@@ -123,13 +124,13 @@ The plugin supports three sequential phases:
 
 1. **`/brainstorm`** — Explore requirements and approaches through collaborative dialogue. Produces a brainstorm document.
 2. **`/plan`** — Transform brainstorm output into an actionable implementation plan. Includes codebase review, optional external research, flow analysis, and a mandatory quality review of the draft. Splits large plans into phases so `/build` executes one phase per context window.
-3. **`/build`** — Execute implementation plans: implement one phase per context window (implement → validate → commit → checkpoint → clear), run quality review, and ship a pull request. Committing and pushing follow the user's chosen autonomy — per-phase auto-commits, an unattended run that builds each phase in its own subagent, or full manual control — decided up front or from a saved preference.
+3. **`/build`** — Execute implementation plans: implement one phase per context window (implement → validate → commit → checkpoint → clear), run quality review, and ship a pull request. At the end, it proposes edits to the project's `CLAUDE.md` or `AGENTS.md` from what the run taught it, written only with the user's approval. Committing and pushing follow the user's chosen autonomy — per-phase auto-commits, an unattended run that builds each phase in its own subagent, or full manual control — decided up front or from a saved preference.
 
 Standalone Skills:
 
 - **`/review`** — Run quality review agents on demand, independent of the build workflow.
 
-- **`/debrief`** — Produce a structured, blameless debrief document after an incident, failed release, or significant bug.
+- **`/debrief`** — Produce a structured, blameless debrief document after an incident, failed release, or significant bug. Like `/build`, it ends by proposing approved edits to the project's agent docs.
 
 Each phase persists its output to `docs/` so the next phase can discover it from a cold start. Started from a GitHub issue, `/plan` and `/build` read from and write to the issue instead: `/plan` posts the plan and one sub-issue per phase, and `/build` ships the first open, unblocked phase as its own PR (see `plugin/shared/references/plan-on-issue.md`).
 
