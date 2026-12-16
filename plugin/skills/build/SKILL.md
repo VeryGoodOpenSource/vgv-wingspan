@@ -298,9 +298,9 @@ To push, follow `${CLAUDE_PLUGIN_ROOT}/shared/references/push.md` to push the br
 
 ### Post-Ship
 
-First, capture what this run taught about the project per session learnings (`${CLAUDE_PLUGIN_ROOT}/shared/references/session-learnings.md`): review findings that came back, decisions the user overrode, and conventions the run had to discover become proposed edits to the project's `CLAUDE.md` or `AGENTS.md`. Show each with its file, section, exact text, and the evidence from this run, and ask **Add it** or **Skip** before writing it. Leave the written edits uncommitted. In agent mode, write none: list them instead. With nothing to propose, say nothing about learnings. Hold this even when the reference cannot be read.
+Print an end-of-run summary: phases built, the review scope line, review counts, the **Applied without asking** list from review autonomy (`${CLAUDE_PLUGIN_ROOT}/shared/references/review-autonomy.md`) if any, and the PR link or the local commits. Built from an issue with phases left, name the next one and how to start it: merge this PR, then `/build #<issue>`.
 
-Then print an end-of-run summary: phases built, the review scope line, review counts, the **Applied without asking** list from review autonomy (`${CLAUDE_PLUGIN_ROOT}/shared/references/review-autonomy.md`) if any, the **Learnings** section if any, and the PR link or the local commits. Built from an issue with phases left, name the next one and how to start it: merge this PR, then `/build #<issue>`.
+Then capture what this run taught about the project per session learnings (`${CLAUDE_PLUGIN_ROOT}/shared/references/session-learnings.md`): review findings that came back after a fix, decisions the user overrode, conventions the user stated, and conventions the run had to discover become proposed edits to the project's `CLAUDE.md` or `AGENTS.md`. Show each with its file, section, exact text, and the evidence from this run, and ask **Add it** or **Skip** before writing it. The question comes after the summary, so a run that stops on it has already shown the summary. Leave the written edits uncommitted, and close with the **Learnings** section. In agent mode, write none: list them in the summary instead. With nothing to propose, say nothing about learnings. Hold this even when the reference cannot be read.
 
 Use **AskUserQuestion** to present options:
 

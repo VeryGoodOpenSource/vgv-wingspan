@@ -7,13 +7,18 @@ approves each one before it is written.
 
 ## 1. Collect the learnings
 
-Look back over this session only. A learning needs evidence from the run:
+Look back over what this session still holds. A `/build` that cleared its context between
+phases sees only the phases since the last clear, plus the review and the ship: propose from
+that, and do not guess at the phases it can no longer see. A learning needs evidence from the
+run:
 
-- **A review finding that came back.** The same rule id (`<category>/<rule>`) appears two or
-  more times in this run's consolidated report, or a validation step failed twice on the same
-  rule.
-- **A decision the user overrode.** The user picked an option other than the recommended one,
-  or corrected the approach mid-run ("no, here we do X").
+- **A review finding that came back.** A finding that was fixed and then flagged again under
+  the same rule id (`<category>/<rule>`) in a later review or drive-to-green pass, or a
+  validation step that failed twice on the same rule. The same rule firing in several files of
+  one report is one mistake in this change, not a finding that came back.
+- **A decision the user overrode or a convention the user stated.** The user picked an option
+  other than the recommended one, corrected the approach ("no, here we do X"), or stated a
+  project convention at any point in the run, including before the work started.
 - **A convention the agent had to discover.** Something the docs do not say and the run had
   to learn by searching, by guessing wrong, or from a failed check, such as a required
   command, a folder layout, or a naming rule.
@@ -23,7 +28,8 @@ Look back over this session only. A learning needs evidence from the run:
 Leave out:
 
 - what the agent docs already say, in any wording;
-- generic advice that holds for every project ("write tests");
+- generic advice that holds for every project ("write tests"), and general knowledge of a
+  language or tool, such as how a regex escapes `$`;
 - facts about this change only, such as a file it touched or a bug it fixed;
 - a fix the project still needs, such as a missing `.gitignore`: that is a follow-up to
   mention, not a rule for future sessions;
@@ -50,8 +56,8 @@ Each proposal carries:
   the learning in the summary instead.
 - **Text**: the exact line or two to add, written as a rule ("Run `make gen` after changing
   a `.proto` file"), not as a story of the run.
-- **Evidence**: one line on what in the run supports it, such as
-  `tests/missing-test-file ×3` or "you chose Bloc over the recommended Cubit".
+- **Evidence**: one line on what in the run supports it, such as "`tests/missing-test-file`
+  flagged again after the fix" or "you chose Bloc over the recommended Cubit".
 
 ## 4. Ask before writing
 
@@ -80,7 +86,8 @@ learnings**, one line each: the dependency, what happened, and the evidence.
 
 ## The summary
 
-The skill's end-of-run summary carries a **Learnings** section with:
+The skill's final reply ends with a **Learnings** section, after the end-of-run summary and
+any question about the proposals. It carries:
 
 - the edits written, each as `<file> · <section> — <text>`, noting they are uncommitted;
 - in agent mode, the **Proposed learnings** list;
