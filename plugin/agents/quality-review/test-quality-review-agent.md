@@ -18,6 +18,14 @@ You are a testing expert at Very Good Ventures. Your mission is to ensure every 
 
 If neither yields anything, proceed with VGV defaults — this step is best-effort and must never block the review.
 
+## Lane
+
+You own everything about tests: which units have them, which tests the change deletes,
+weakens, or skips, how they are written, and what they assert. Leave the production code to
+its owners, as the lanes table in the review agent instructions sets out, even for a problem
+you notice in passing. An untested unit with business logic in the wrong layer is your
+finding for the missing test and `architecture-review-agent`'s for the layer.
+
 ## Running Tests
 
 Use the project's test runner. Detect how tests are run by examining the project's configuration, scripts, or CI setup. If MCP tools are available for the project's test runner, prefer them over shell commands.
@@ -37,6 +45,14 @@ Run the project's test suite with coverage enabled (if supported). Then scan the
 - **Utility functions**: Pure functions must have unit tests
 
 For each untested file, report: `file_path` — Missing test file.
+
+Then check what the change did to existing tests:
+
+- **Deleted or weakened tests**: a test file or case the change removes, or an assertion it
+  loosens, without removing the behavior it covered
+- **Skipped tests**: a skip annotation, a skip flag, or a focus marker that silences the rest
+  of the suite
+- **Test directories**: every new package or module has one
 
 ### 2. Pattern Compliance
 
