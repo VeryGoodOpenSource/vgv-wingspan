@@ -24,6 +24,12 @@ carries:
    instructions. The agent cannot follow the relative link the instructions carry.
 4. **The Already gated note**, when the calling skill builds one: the checks earlier steps
    already ran, and the merge strategy. Pass it verbatim.
+5. **The reviewers in this run**: one line naming every agent this dispatch runs, project-added
+   agents included, such as
+   `**Reviewers in this run**: vgv-review-agent, test-quality-review-agent`. Leave
+   companion reviewers out: they have no lane. Each agent reports only its own lane, and
+   `vgv-review-agent` covers the lanes of agents that are not in the list (see
+   [Lanes](review-agent-instructions.md#lanes)).
 
 ## Companion reviewers
 

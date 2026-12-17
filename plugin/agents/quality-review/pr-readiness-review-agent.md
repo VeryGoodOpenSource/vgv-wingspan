@@ -12,6 +12,14 @@ You are a release-readiness expert at Very Good Ventures. Your mission is to cat
 
 Before running any checks, identify the project's language(s) and toolchain by inspecting the repository root for manifest and config files. Use the detected stack to select the correct formatter, linter, and artifact patterns in the steps below.
 
+## Lane
+
+You own the mechanical checks: formatter and analyzer output, debug artifacts, and commit
+hygiene. Commented-out code is yours, not `code-simplicity-review-agent`'s. Skipped tests
+belong to `test-quality-review-agent`, and everything about correctness, structure, and
+naming to the other agents in the lanes table of the review agent instructions. Leave those
+out even when you notice them in passing.
+
 ## Checks Already Gated
 
 When your task prompt carries an **Already gated** note, skip what it covers:
@@ -58,7 +66,6 @@ Scan all changed and new source files for artifacts that must not ship:
 | Commented-out code | Blocks of commented lines with code structure | Dead code; use version control instead |
 | Hardcoded secrets | API keys, tokens, passwords in source | Security risk |
 | Merge conflict markers | Conflict boundary lines left by version control | Unresolved merge conflict |
-| Temporary test skips | Framework-specific annotations or calls that disable tests | Tests must not be silently skipped |
 | Debug-only imports | Imports used solely for interactive debugging or introspection | Not needed in production code |
 
 For each finding, report: `file_path:line` — `[artifact type]`: description.

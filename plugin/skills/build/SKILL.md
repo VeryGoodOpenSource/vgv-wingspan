@@ -237,7 +237,8 @@ review: it dispatches its agents like the full one.
 
 **Dispatching them is the phase.** Not naming them, not listing them, not saying which ones
 would have run — one `Agent` call per agent in the tier, sent in parallel in a single message,
-each carrying the scope, the raw-reports directory, and the Already gated note. A reply that
+each carrying the scope, the raw-reports directory, the Already gated note, and the list of
+reviewers in this run. A reply that
 describes this phase without a dispatch in the trace has skipped it. If an agent is
 unavailable, say which and run the rest; if none can run, say so plainly rather than
 narrating the review as though it happened.
@@ -267,7 +268,8 @@ Include the installed companion reviewers too, per the same dispatch reference.
 
 Hold that shape even when `${CLAUDE_PLUGIN_ROOT}/shared/references/review-dispatch.md` cannot be read from here: run `pwd`
 and substitute it into `<RAW_DIR>` so no agent gets a relative path, give every agent the
-finding scope, the Already gated note, and the report name from the table above, and send
+finding scope, the Already gated note, the report name from the table above, and a
+`**Reviewers in this run**:` line naming the tier's agents, and send
 every agent in the tier, plus any companion reviewers, in one message so they run at once
 rather than in turn. When `references/review-scope.md` cannot be read, run the full review.
 
