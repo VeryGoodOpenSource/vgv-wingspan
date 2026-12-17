@@ -11,7 +11,10 @@ of `/refine-approach` (the entry point for externally-authored plans).
 
 Pass `<PLAN_PATH>` to each. Give the simplicity and VGV agents the
 [writing rules](elements-of-style.md) too: paste the file's full text verbatim into their
-prompts, since an agent cannot follow the relative link. Run all three concurrently:
+prompts, since an agent cannot follow the relative link. Give both of them the line
+`**Reviewers in this run**: vgv-review-agent, code-simplicity-review-agent`, so the VGV agent
+leaves simplicity to the simplicity agent; `plan-splitting-agent` has no lane and stays out of
+the line. Run all three concurrently:
 
 - **@code-simplicity-review-agent** — review the plan for simplicity and clarity; the implementation should be as straightforward as possible while still meeting every requirement.
 - **@vgv-review-agent** — review the plan for adherence to Very Good Engineering practices and project conventions.

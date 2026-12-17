@@ -124,7 +124,7 @@ The review agents and the user flow analysis agent write to shared [writing rule
 
 | Agent | Description |
 | ----- | ----------- |
-| [**VGV Review**](agents/codebase-review/vgv-review-agent.md) | Reviews code against Very Good Ventures engineering standards — architecture, state management conventions, testing quality, and code simplicity |
+| [**VGV Review**](agents/codebase-review/vgv-review-agent.md) | Reviews code against Very Good Ventures engineering standards — regressions, naming, error handling, and resource disposal, plus architecture, tests, and simplicity when their own reviewers are not in the run |
 | [**Code Simplicity Review**](agents/codebase-review/code-simplicity-review-agent.md) | Final review pass to ensure code is as simple and minimal as possible — identifies YAGNI violations and simplification opportunities |
 | [**Codebase Review**](agents/codebase-review/codebase-review-agent.md) | Conducts a thorough review of the codebase — structure, conventions, and consistent pattern usage |
 | [**Architecture Review**](agents/quality-review/architecture-review-agent.md) | Validates project architecture post-implementation — layer separation, dependency direction, and package structure |
@@ -174,6 +174,11 @@ Every reply carries the same findings block, normally first:
   finding.
 - **The full review** follows the block. To get it as a file instead, name a raw report path
   in the prompt; the agent writes the review there and returns only the block.
+- **Lanes**: each agent owns one set of checks, so two agents never report the same problem.
+  When you run several together, add a line such as
+  `**Reviewers in this run**: vgv-review-agent, test-quality-review-agent` to every prompt.
+  `vgv-review-agent` then covers only the lanes of the agents left out. Without the line,
+  it covers every lane.
 
 ## Hooks
 
