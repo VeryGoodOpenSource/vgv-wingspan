@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: build-says-it-skipped-a-saved-push-choice-in-agent-mode
+plugins: ["../../../plugin"]
+context:
+  scaffold_script: fixture.sh
