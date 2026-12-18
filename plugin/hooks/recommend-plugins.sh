@@ -34,6 +34,12 @@
 
 INPUT=$(cat)
 
+# Without jq the hook can't read its rules; stay silent instead of failing
+# on every matched tool call.
+if ! command -v jq >/dev/null 2>&1; then
+  exit 0
+fi
+
 # Skip if we already ran recommendations for this project in this session.
 PROJECT_HASH=$(echo "$PWD" | shasum | cut -d' ' -f1)
 MARKER="/tmp/wingspan-recommend-plugins-$PROJECT_HASH"
