@@ -176,6 +176,24 @@ test_hook_reads_no_settings() {
   fi
 }
 
+test_vgv_ai_recommends_its_install_command() {
+  echo "test: under vgv_ai recommends its install command"
+  setup
+  add_recommendation "test-plugin" '{
+    "plugin": "test-plugin",
+    "detect": { "file": "pubspec.yaml", "pattern": "." },
+    "marketplace": "Org/repo",
+    "description": "Test plugin."
+  }'
+  add_project_file "pubspec.yaml" "name: my_app"
+  local output
+  output=$(echo '{}' | (cd "$TEST_DIR" && VGV_AI_INSTALL_COMMAND="vgv_ai install --plugin" bash "$WRAPPER") 2>/dev/null || true)
+  assert_contains "$output" "vgv_ai install --plugin test-plugin" "vgv_ai install command"
+  assert_contains "$output" "If its skills are already available to you" "tells Claude to skip an installed plugin"
+  assert_not_contains "$output" "/plugin" "no Claude Code plugin commands"
+  teardown
+}
+
 test_files_glob_no_matching_files() {
   echo "test: no recommendation when no files match the glob"
   setup
@@ -514,6 +532,8 @@ echo ""
 test_enabled_plugin_still_recommended
 echo ""
 test_hook_reads_no_settings
+echo ""
+test_vgv_ai_recommends_its_install_command
 echo ""
 test_files_glob_no_matching_files
 echo ""

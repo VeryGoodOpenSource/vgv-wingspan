@@ -5,7 +5,9 @@
 # a plugin to recommend: how to detect the project type (a file + grep
 # pattern) and the plugin name. The hook reads no Claude Code settings, so it
 # can't tell whether a plugin is installed; the message asks Claude to skip a
-# plugin whose skills are already available.
+# plugin whose skills are already available. The install hint is the /plugin
+# commands, unless the host sets VGV_AI_INSTALL_COMMAND, as vgv_ai does in the
+# hook copies it installs for other harnesses.
 #
 # To add a new recommendation, drop a JSON file in recommendations/ with:
 #   {
@@ -113,6 +115,10 @@ for rec_file in "$RECOMMENDATIONS_DIR"/*.json; do
   fi
 
   # Collect recommendation
+  if [[ -n "${VGV_AI_INSTALL_COMMAND:-}" ]]; then
+    RECOMMENDATIONS+=("The '${plugin}' plugin fits this project. It provides: ${description} If its skills are already available to you, the plugin is installed: say nothing about it. Otherwise, recommend the user install it with: ${VGV_AI_INSTALL_COMMAND} ${plugin}")
+    continue
+  fi
   RECOMMENDATIONS+=("The '${plugin}' Claude Code plugin fits this project. It provides: ${description} If its skills are already available to you, the plugin is installed: say nothing about it. Otherwise, recommend the user install it by first adding the marketplace with: /plugin marketplace add ${marketplace} — then installing via: /plugin install ${plugin}")
 done
 
