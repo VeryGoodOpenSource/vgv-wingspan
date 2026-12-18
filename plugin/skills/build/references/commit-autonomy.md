@@ -56,11 +56,35 @@ would be no report left to map them to.
 
 ## Pushing
 
-Pushing is outward-facing, so it is gated separately from the commit choice. With a saved
-preference to push automatically, push and open the PR without asking. Otherwise use
-**AskUserQuestion** before anything leaves the machine:
+Pushing is outward-facing, so it is gated separately from the commit choice. Outside agent
+mode, with a saved preference to push automatically, push and open the PR without asking.
+Otherwise use **AskUserQuestion** before anything leaves the machine:
 
 1. **Review locally first (Recommended)** — stop here; the commits stay local and the user
    opens the PR when ready. Do not push or open the PR.
 2. **Push and open the PR now** — proceed this once.
 3. **Always push automatically** — proceed, and remember the preference for future builds.
+
+### In agent mode
+
+Agent mode answers this gate itself, per agent mode (`agent-mode.md`, a shared file whose
+path `SKILL.md` gives): it pushes and opens the PR only when the agent-mode request allows it,
+and records the push decision in the decision log either way. A saved preference to push
+automatically does not count as that permission.
+
+When the gate keeps the commits local, end the final reply with one line naming the next
+step, after the decision log review:
+
+```text
+Next step: push `<branch>` and open the PR.
+```
+
+When the developer saved **Always push automatically**, the same line says agent mode did not
+use it:
+
+```text
+Next step: push `<branch>` and open the PR. Agent mode did not use your saved "Always push automatically": an agent-mode run pushes only when the request allows it, for example "agent mode, push and open the PR".
+```
+
+Leave the line out when the run pushed, when it ended blocked before this gate, or when
+nothing was committed.
