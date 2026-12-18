@@ -72,19 +72,25 @@ path `SKILL.md` gives): it pushes and opens the PR only when the agent-mode requ
 and records the push decision in the decision log either way. A saved preference to push
 automatically does not count as that permission.
 
-When the gate keeps the commits local, end the final reply with one line naming the next
-step, after the decision log review:
+When this gate leaves the commits on the machine, because it kept them local or because the
+push the request allowed failed, end the final reply with one line naming the next
+step, after the decision log review. After a failed push, the line follows the diagnosis that
+push (`push.md`, a shared file whose path `SKILL.md` gives) prints:
 
 ```text
 Next step: push `<branch>` and open the PR.
 ```
 
-When the developer saved **Always push automatically**, the same line says agent mode did not
-use it:
+When the gate kept the commits local and the developer saved **Always push automatically**,
+the same line says agent mode did not use it:
 
 ```text
 Next step: push `<branch>` and open the PR. Agent mode did not use your saved "Always push automatically": an agent-mode run pushes only when the request allows it, for example "agent mode, push and open the PR".
 ```
 
-Leave the line out when the run pushed, when it ended blocked before this gate, or when
-nothing was committed.
+After a failed push the line leaves that out: the request allowed pushing, so the saved choice
+changed nothing.
+
+Leave the line out when the push succeeded, when nothing was committed, or when the run
+stopped before this gate, at a phase handoff or blocked: its next step is then the handoff's
+command or the blocker.
