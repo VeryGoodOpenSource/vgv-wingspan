@@ -10,7 +10,7 @@ compatibility: Designed for Claude Code (or similar products with agent support)
 
 # Execute an implementation plan
 
-Take a plan from `docs/plan/`, or from a GitHub issue, and turn it into shipped code: implement features, write tests, and validate quality. This is the execution phase. The plan was already reviewed and approved — follow it rather than redesigning it.
+Take a plan from `docs/plan/`, from the project's planning tool, or from a GitHub issue, and turn it into shipped code: implement features, write tests, and validate quality. This is the execution phase. The plan was already reviewed and approved — follow it rather than redesigning it.
 
 > **Every question in this skill goes through the AskUserQuestion tool.** When that tool is
 > not available — another harness, or a non-interactive session — put the same question and
@@ -60,6 +60,17 @@ git checkout -b <type>/<kebab-topic>
 
 If the pull cannot fast-forward, stop and tell the user: their local `<base>` has commits the
 remote does not.
+
+**Plan in a planning tool:** some projects keep plans in a spec-driven tool of their own,
+such as OpenSpec or Spec Kit, and `/plan` writes there when it finds one. If `<plan_path>`
+points into such a tool, or is empty and the project has one with changes in flight, the
+plan lives in that tool. Skip the table below. Read the change through the tool's own skill
+or CLI when one is installed, otherwise from its files, and ask with **AskUserQuestion**
+which change to build when there are several. Announce "Found plan in [tool]: [change]".
+Its phases and success criteria are the ones `/plan` carried into the tool's files. Record
+progress the tool's own way, such as ticking its task list, instead of a `**Status:**`
+marker, and resume from that record. Leave the tool's archive or completion step to the
+user, and name it in the end-of-run summary.
 
 ```bash
 ls docs/plan/
@@ -190,7 +201,7 @@ Run the phase's **Validation** steps, then follow the validation and fix procedu
 
 #### Step 4: Record the phase
 
-Set this phase's `**Status:**` to `Done` in the plan file — this marker lets a build resume the right phase after a context clear (the plan is a local artifact, so it survives `/clear`). Built from an issue, skip this: merging the PR closes the phase's sub-issue, and that marks it done.
+Set this phase's `**Status:**` to `Done` in the plan file — this marker lets a build resume the right phase after a context clear (the plan is a local artifact, so it survives `/clear`). Built from an issue, skip this: merging the PR closes the phase's sub-issue, and that marks it done. Built from a planning tool, record it the tool's way instead (see Phase 0).
 
 Then handle the phase's changes per the [commit autonomy](references/commit-autonomy.md) chosen in Phase 0.
 
