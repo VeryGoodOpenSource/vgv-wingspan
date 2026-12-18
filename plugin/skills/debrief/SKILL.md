@@ -21,7 +21,7 @@ Produce a structured, blameless debrief document after an incident, failed relea
 > Wingspan in agent mode"), follow agent mode (`${CLAUDE_PLUGIN_ROOT}/shared/references/agent-mode.md`) instead: take the
 > recommended option, record the decision in the decision log, and keep going.
 
-**Do not make code changes.** This skill produces a document; its action items become separate tickets.
+**Do not make code changes.** This skill produces a document; its action items become separate tickets. The one other file it may edit is the project's agent docs, and only with the user's approval (step 7).
 
 **Use this when** a production incident, failed release, flaky deploy, or significant bug warrants more than just a fix — when the team needs to understand *why* it happened and prevent recurrence.
 
@@ -105,7 +105,17 @@ Ensure `docs/debriefs/` directory exists before writing.
 
 Use the [debrief template](references/template.md) as the document structure. Adapt it to fit the available information — omit sections with no relevant data rather than filling them with "N/A." Add sections if the incident warrants it (e.g., a "Customer Communication" section for user-facing incidents).
 
-### 7. Handoff
+### 7. Capture learnings
+
+Per session learnings (`${CLAUDE_PLUGIN_ROOT}/shared/references/session-learnings.md`), turn what the incident
+teaches into proposed edits to the project's `CLAUDE.md` or `AGENTS.md`: a contributing
+factor or lesson learned that a standing rule would have caught, or a correction the user
+made during this session. Name roles, never people. Show each with its file, section, exact
+text, and evidence, and ask **Add it** or **Skip** before writing it. Leave the written edits
+uncommitted. In agent mode, write none: list them instead. With nothing to
+propose, skip this step.
+
+### 8. Handoff
 
 Use the **AskUserQuestion tool** to present next steps:
 
@@ -134,3 +144,5 @@ Severity: <severity>
 Root cause: [one-line summary]
 Action items: <N> prevent, <N> detect, <N> respond
 ```
+
+Follow it with the **Learnings** section from step 7, when there is one.
