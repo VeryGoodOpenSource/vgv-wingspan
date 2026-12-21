@@ -56,11 +56,49 @@ would be no report left to map them to.
 
 ## Pushing
 
-Pushing is outward-facing, so it is gated separately from the commit choice. With a saved
-preference to push automatically, push and open the PR without asking. Otherwise use
-**AskUserQuestion** before anything leaves the machine:
+Pushing is outward-facing, so it is gated separately from the commit choice. Outside agent
+mode, with a saved preference to push automatically, push and open the PR without asking.
+Otherwise use **AskUserQuestion** before anything leaves the machine:
 
 1. **Review locally first (Recommended)** — stop here; the commits stay local and the user
    opens the PR when ready. Do not push or open the PR.
 2. **Push and open the PR now** — proceed this once.
 3. **Always push automatically** — proceed, and remember the preference for future builds.
+
+### In agent mode
+
+Agent mode answers this gate itself, per agent mode (`agent-mode.md`, a shared file whose
+path `SKILL.md` gives): it pushes and opens the PR only when the agent-mode request allows it,
+and records the push decision in the decision log either way. A saved preference to push
+automatically does not count as that permission.
+
+When this gate leaves the commits on the machine, because it kept them local or because the
+push the request allowed failed, end the final reply with one line naming the next
+step, after the decision log review. After a failed push, the line follows the diagnosis that
+push (`push.md`, a shared file whose path `SKILL.md` gives) prints:
+
+```text
+Next step: push `<branch>` and open the PR.
+```
+
+When the gate kept the commits local and the developer saved **Always push automatically**,
+the same line says agent mode did not use it:
+
+```text
+Next step: push `<branch>` and open the PR. Agent mode did not use your saved "Always push automatically": an agent-mode run pushes only when the request allows it, for example "agent mode, push and open the PR".
+```
+
+After a failed push the line leaves that out: the request allowed pushing, so the saved choice
+changed nothing.
+
+Leave the line out when the push succeeded, when nothing was committed, or when the run
+stopped before this gate, at a phase handoff or blocked: its next step is then the handoff's
+command or the blocker.
+
+The saved choice still gets its notice when the run never reaches this gate. When the
+developer saved **Always push automatically** and the run stops before this gate, at a phase
+handoff or blocked, or ends with nothing committed, end the final reply with this line:
+
+```text
+Agent mode did not use your saved "Always push automatically": an agent-mode run pushes only when the request allows it, for example "agent mode, push and open the PR".
+```
