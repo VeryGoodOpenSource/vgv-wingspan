@@ -94,3 +94,11 @@ changed nothing.
 Leave the line out when the push succeeded, when nothing was committed, or when the run
 stopped before this gate, at a phase handoff or blocked: its next step is then the handoff's
 command or the blocker.
+
+The saved choice still gets its notice when the run never reaches this gate. When the
+developer saved **Always push automatically** and the run stops before this gate, at a phase
+handoff or blocked, or ends with nothing committed, end the final reply with this line:
+
+```text
+Agent mode did not use your saved "Always push automatically": an agent-mode run pushes only when the request allows it, for example "agent mode, push and open the PR".
+```
