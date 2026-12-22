@@ -158,6 +158,7 @@ test_ios_plain_flutter_app_not_recommended() {
   echo "test: plain Flutter app is not recommended"
   setup
   use_real_recommendation "xcode"
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app
 dependencies:
   flutter:
@@ -179,6 +180,7 @@ import UIKit
   }
 }"
   assert_silent "classic AppDelegate.swift and flutter_launcher_icons ios: true"
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app
 flutter_launcher_icons:
   ios: \"icon\""
@@ -199,17 +201,21 @@ test_ios_plain_app_native_channel_code() {
   echo "test: plain Flutter app with native channel code is recommended"
   setup
   use_real_recommendation "xcode"
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app"
   add_project_file "ios/Runner/Handlers/BatteryHandler.swift" "let channel = FlutterMethodChannel(name: \"battery\", binaryMessenger: messenger)"
   assert_recommended "xcode" "FlutterMethodChannel under ios/Runner/Handlers/"
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app"
   add_project_file "ios/Runner/AppDelegate.m" "FlutterMethodChannel *channel = [FlutterMethodChannel methodChannelWithName:@\"battery\" binaryMessenger:controller.binaryMessenger];"
   assert_recommended "xcode" "FlutterMethodChannel in Objective-C AppDelegate.m"
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app"
   add_project_file "ios/Runner/BatteryChannel.mm" "FlutterMethodChannel *channel = [FlutterMethodChannel methodChannelWithName:@\"battery\" binaryMessenger:messenger];"
   assert_recommended "xcode" "FlutterMethodChannel in Objective-C++ BatteryChannel.mm"
   local keyword
   for keyword in FlutterEventChannel FlutterBasicMessageChannel FlutterPlatformView; do
+    git -C "$TEST_DIR" init -q
     add_project_file "pubspec.yaml" "name: my_app"
     add_project_file "ios/Runner/Native.swift" "final class Native: NSObject, $keyword {}"
     assert_recommended "xcode" "$keyword alone"
@@ -221,6 +227,7 @@ test_ios_plain_app_generated_files_not_recommended() {
   echo "test: plain Flutter app's generated Objective-C files are not recommended"
   setup
   use_real_recommendation "xcode"
+  git -C "$TEST_DIR" init -q
   add_project_file "pubspec.yaml" "name: my_app"
   add_project_file "ios/Runner/AppDelegate.m" "#import \"AppDelegate.h\"
 #import \"GeneratedPluginRegistrant.h\"

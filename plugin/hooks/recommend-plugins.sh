@@ -19,7 +19,8 @@
 # Each object supports "file" (exact path), "files" (shell glob for content
 # search — greps inside every matching file for "pattern"), or "dir" with
 # "include" (recursive search of every file under dir matching a
-# space-separated list of filename globs). Precedence is file, files, dir:
+# space-separated list of filename globs). Recursive searches run only in a
+# Git work tree. Precedence is file, files, dir:
 #   "detect": [
 #     { "file": "pubspec.yaml", "pattern": "." },
 #     { "files": "docs/plan/*.md", "pattern": "flutter|dart" },
@@ -92,18 +93,20 @@ for rec_file in "$RECOMMENDATIONS_DIR"/*.json; do
         fi
       done
     elif [[ -n "$entry_dir" ]]; then
-      # Recursive content search — grep every file under dir that matches an include glob
       read -r -a include_globs <<< "$entry_include"
-      if [[ -d "$entry_dir" && ${#include_globs[@]} -gt 0 ]]; then
-        include_args=()
-        for include_glob in "${include_globs[@]}"; do
-          include_args+=(--include="$include_glob")
-        done
-        # The trailing slash makes BSD grep descend into a dir that is a symlink.
-        if grep -rqiE "${include_args[@]}" -- "$entry_pattern" "$entry_dir/" 2>/dev/null; then
-          matched=true
-          break
-        fi
+      [[ -d "$entry_dir" && ${#include_globs[@]} -gt 0 ]] || continue
+      [[ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" == true ]] || continue
+
+      # Search from the project directory so Git skips directory symlinks,
+      # including a symlink named by "dir". Only "include" supplies globs.
+      dir_pathspec=$(printf '%s' "$entry_dir" | sed 's/[][?*]/[&]/g; s/\\/\\\\/g')
+      pathspecs=()
+      for include_glob in "${include_globs[@]}"; do
+        pathspecs+=(":(glob)$dir_pathspec/**/$include_glob")
+      done
+      if git grep -qiE --untracked -e "$entry_pattern" -- "${pathspecs[@]}" 2>/dev/null; then
+        matched=true
+        break
       fi
     fi
   done <<< "$detect_entries"
