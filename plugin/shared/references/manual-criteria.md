@@ -6,10 +6,9 @@ Wingspan does not know how to run the product; the project does. A project verif
 
 ## Step 1 — Find the project's verification skill
 
-Take the first match:
+Look for a skill named `verify` whose `SKILL.md` is under the project's own `.claude/skills/` directory: `.claude/skills/**/verify/SKILL.md`. With more than one, take the one whose directory is nearest the files this build changed.
 
-1. A skill named `verify` in the session's skill list that belongs to the project (its name carries no `<plugin>:` prefix).
-2. `.claude/skills/**/verify/SKILL.md` in the project. With more than one, take the one whose directory is nearest the files this build changed.
+A skill of that name from a plugin, or from the user's personal skills, is not the project's: it may drive another product, device or test data. Do not use it.
 
 | Condition | Action |
 | --------- | ------ |
@@ -28,7 +27,11 @@ Invoke the skill once with every criterion's steps, word for word, so the produc
 
 A result with no evidence is **Unchecked**. Never record **Verified** because the code should make the criterion true.
 
-A **Failed** criterion is a failure like a red test. Fix the cause, re-run the gate that was green before the fix, and check the criterion again. After 3 attempts on one criterion, stop and ask the user with **AskUserQuestion**, reporting what the skill observed each time.
+A **Verified** result stands only for the code it was observed on. Evidence must come from the code that ships.
+
+A **Failed** criterion is a failure like a red test. Fix the cause and re-run the gate that was green before the fix. Then run **every** manual criterion through the skill again, not only the one that failed: a fix can break a criterion that passed, and its earlier evidence describes code that no longer exists. After 3 rounds with a criterion still failing, stop and ask the user with **AskUserQuestion**, reporting what the skill observed each time.
+
+If the code changes for any other reason after the criteria were checked, check them all again before shipping.
 
 ## Step 3 — Confirm what is left
 
@@ -44,4 +47,7 @@ Return every criterion with its result. The caller records them where a reviewer
 ```text
 - <criterion> — Verified by the project's `verify` skill: <evidence>
 - <criterion> — Confirmed by the user
+- <criterion> — Pending human: <why the skill could not check it>
 ```
+
+An **Unchecked** criterion the user has not confirmed is never reported as confirmed. In agent mode nobody is asked, so every one of them is **Pending human**.
