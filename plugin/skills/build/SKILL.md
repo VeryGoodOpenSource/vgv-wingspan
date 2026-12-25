@@ -186,7 +186,7 @@ Every new state management unit, repository, UI component, and data model must h
 
 #### Step 3: Validate
 
-Run the phase's **Validation** steps, then follow the validation and fix procedure (`${CLAUDE_PLUGIN_ROOT}/shared/references/validate-and-fix.md`). Everything must pass before you record the phase.
+Run the phase's **Validation** steps, then follow the validation and fix procedure (`${CLAUDE_PLUGIN_ROOT}/shared/references/validate-and-fix.md`). For a Validation that starts with `manual`, follow manual criteria (`${CLAUDE_PLUGIN_ROOT}/shared/references/manual-criteria.md`). Everything must pass before you record the phase.
 
 #### Step 4: Record the phase
 

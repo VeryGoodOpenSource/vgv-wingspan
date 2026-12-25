@@ -66,6 +66,7 @@ plugin/                # The plugin folder: everything the plugin loads, and all
       elements-of-style.md       # Writing rules passed to review and flow-analysis agents
       feature-branch.md          # Branch check run before anything is written to disk
       file-findings-on-pr.md     # Post review findings as PR comments
+      manual-criteria.md         # Check manual criteria with the project's verification skill; ask only for the rest
       plan-on-issue.md           # Plan on a GitHub issue: plan comment, phase sub-issues, picking a phase
       plan-review.md             # Quality pass applied to a drafted plan
       plan-templates/            # minimal, standard, extensive, phases, success criteria

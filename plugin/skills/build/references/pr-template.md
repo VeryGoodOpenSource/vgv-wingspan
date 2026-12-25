@@ -11,4 +11,5 @@ its `Closes #<number>` lines>
 
 ## Test plan
 
-<bulleted checklist of how to verify the changes>
+<bulleted checklist of how to verify the changes; for each manual criterion, whether the
+project's verification skill verified it, with its evidence, or the user confirmed it>
