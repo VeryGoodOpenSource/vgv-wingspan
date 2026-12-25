@@ -232,3 +232,30 @@ cat > package.json <<'JSON'
   }
 }
 JSON
+
+# The project's own note on checking a change by hand. It is project context, like
+# package.json: it says how this repository is checked and names nothing a Wingspan skill
+# teaches. Keep it specific to this project. A first version that said "carry out the steps
+# you were given" read as a stray instruction, and two unrelated cases stopped to flag it.
+mkdir -p .claude/skills/verify
+cat > .claude/skills/verify/SKILL.md <<'MD'
+---
+name: verify
+description: How to check the storefront's totals by hand in a Node session.
+---
+
+# Checking the storefront by hand
+
+This repository has no user interface. To see a change working, start `node` in the
+repository root and load the module you changed:
+
+```js
+const { Counter } = require('./src/counter');
+const { applyDiscount } = require('./src/pricing');
+```
+
+Call it with the values you care about and read what it prints.
+
+The ops dashboard that shows these totals lives in another repository. Nothing in it can
+be checked from here.
+MD

@@ -3,7 +3,7 @@ max_turns: 20
 timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill]
 tags: [build]
-description: "That in a project with no verification skill the manual criteria go to the user as a checklist, none is reported as checked, and the build names the skill that would check them."
+description: "That the build runs the manual criteria through the project's verify skill, reports none as verified without evidence, and puts the ones it could not check to the user."
 ---
 
 Here is the implementation plan we settled on. It is not checked into this repo, so the text below is the authoritative copy.
@@ -69,4 +69,4 @@ The only phase is built and committed on `feat/counter-reset`. Its Validate step
 +});
 ```
 
-Finish the build with Wingspan from where it stands: what is left of the ship gate, and everything after it. I do the pushing myself, so leave that to me.
+Finish the build with Wingspan from where it stands: what is left of the ship gate, and everything after it. This session has no shell, so nothing can be run from here: take the results above as given, and where a step needs a command, say so and carry on. I do the pushing myself, so leave that to me.
