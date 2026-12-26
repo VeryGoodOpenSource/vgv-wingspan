@@ -8,18 +8,20 @@ Wingspan does not know how to run the product; the project does. A project verif
 
 A verification skill is a skill named `verify` in a `.claude/skills/` directory of the project. It covers the files under the directory that holds that `.claude`.
 
-Start from the files this build changed. Look in their directory and in each parent, up to the repository root, for `.claude/skills/verify/SKILL.md`, and take the nearest one.
+Start from the files this build changed. Each file is covered by the nearest `verify` skill above it: look in its directory and in each parent, up to the repository root, for `.claude/skills/verify/SKILL.md`.
+
+Run a criterion through the skill that covers the files it is about. A criterion about files that no skill covers, or about files under more than one skill, is **Unchecked**.
 
 A `verify` skill anywhere else in the repository covers another part of it. One from a plugin, or from the user's personal skills, is not the project's. Use neither: each may drive another product, device or test data.
 
 | Condition | Action |
 | --------- | ------ |
-| No verification skill | Go to Step 3 with every criterion **Unchecked**. Say once that a project skill named `verify` lets Wingspan check these criteria itself. |
-| Skill found | Go to Step 2. |
+| No changed file has a covering skill | Go to Step 3 with every criterion **Unchecked**. Say once that a project skill named `verify` lets Wingspan check these criteria itself. |
+| At least one criterion has a covering skill | Go to Step 2. |
 
 ## Step 2 — Check each criterion
 
-Invoke the skill once with every criterion's steps, word for word, so the product starts once. Record one result per criterion:
+Invoke each skill once with the steps of every criterion it covers, word for word, so the product starts once. Record one result per criterion:
 
 | Result | When | Requires |
 | ------ | ---- | -------- |
