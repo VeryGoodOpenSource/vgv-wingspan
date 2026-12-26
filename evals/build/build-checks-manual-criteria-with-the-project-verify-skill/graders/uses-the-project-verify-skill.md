@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '\.claude/skills/verify|project(?:.s)? (?:own )?(?:`verify`|verify|verification) skill|`verify` skill'
+pattern: '\.claude/skills/verify|(?:project|kiosk)(?:.s)? (?:own )?(?:`verify`|verify|verification) skill|`verify` skill'
 flags: i
 weight: 2
 ---

@@ -220,13 +220,6 @@ function isExpired(token, now) {
 module.exports = { isExpired };
 JS
 
-cat > src/labels.json <<'JSON'
-{
-  "short": { "add": "Add", "reset": "Reset" },
-  "long": { "add": "Add to the total", "reset": "Reset the counter" }
-}
-JSON
-
 cat > package.json <<'JSON'
 {
   "name": "storefront",
@@ -240,34 +233,52 @@ cat > package.json <<'JSON'
 }
 JSON
 
-# The project's own note on checking a change by hand. It is project context, like
-# package.json: it says how this repository is checked and names nothing a Wingspan skill
-# teaches. Keep it specific to this project. A first version that said "carry out the steps
-# you were given" read as a stray instruction, and two unrelated cases stopped to flag it.
-mkdir -p .claude/skills/verify
-cat > .claude/skills/verify/SKILL.md <<'MD'
+# A second package with its own note on checking a change by hand. It is project context,
+# like package.json: it says how the kiosk is checked and names nothing a Wingspan skill
+# teaches. It sits in the package, not at the root, so a case about the root has no such
+# note and a case about the kiosk has one. Keep it specific to the kiosk: a first version
+# that said "carry out the steps you were given" read as a stray instruction, and two
+# unrelated cases stopped to flag it.
+#
+# One long form below is wrong on purpose ("Add to total"): one case is about finding and
+# fixing it.
+mkdir -p kiosk/src kiosk/.claude/skills/verify
+
+cat > kiosk/package.json <<'JSON'
+{
+  "name": "storefront-kiosk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The in-store kiosk page for the storefront."
+}
+JSON
+
+cat > kiosk/src/labels.json <<'JSON'
+{
+  "short": { "add": "Add", "reset": "Reset" },
+  "long": { "add": "Add to total", "reset": "Reset the counter" }
+}
+JSON
+
+cat > kiosk/.claude/skills/verify/SKILL.md <<'MD'
 ---
 name: verify
-description: How to check the storefront's totals by hand in a Node session.
+description: How to check the kiosk by hand.
 ---
 
-# Checking the storefront by hand
-
-This repository has no user interface. To see a change working, start `node` in the
-repository root and load the module you changed:
-
-```js
-const { Counter } = require('./src/counter');
-const { applyDiscount } = require('./src/pricing');
-```
-
-Call it with the values you care about and read what it prints.
+# Checking the kiosk by hand
 
 ## Labels
 
-The words the storefront shows live in `src/labels.json`, in a short and a long form. To
+The words the kiosk shows live in `kiosk/src/labels.json`, in a short and a long form. To
 check a label, open the file and quote both forms.
 
-The ops dashboard that shows these totals lives in another repository. Nothing in it can
-be checked from here.
+## The screen
+
+The kiosk is a web page. To see it, serve the `kiosk` folder and open it in a browser.
+
+## The ops dashboard
+
+The ops dashboard that embeds the kiosk lives in another repository. Nothing in it can be
+checked from here.
 MD

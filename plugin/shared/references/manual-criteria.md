@@ -6,9 +6,11 @@ Wingspan does not know how to run the product; the project does. A project verif
 
 ## Step 1 — Find the project's verification skill
 
-Look for a skill named `verify` whose `SKILL.md` is under the project's own `.claude/skills/` directory: `.claude/skills/**/verify/SKILL.md`. With more than one, take the one whose directory is nearest the files this build changed.
+A verification skill is a skill named `verify` in a `.claude/skills/` directory of the project. It covers the files under the directory that holds that `.claude`.
 
-A skill of that name from a plugin, or from the user's personal skills, is not the project's: it may drive another product, device or test data. Do not use it.
+Start from the files this build changed. Look in their directory and in each parent, up to the repository root, for `.claude/skills/verify/SKILL.md`, and take the nearest one.
+
+A `verify` skill anywhere else in the repository covers another part of it. One from a plugin, or from the user's personal skills, is not the project's. Use neither: each may drive another product, device or test data.
 
 | Condition | Action |
 | --------- | ------ |
