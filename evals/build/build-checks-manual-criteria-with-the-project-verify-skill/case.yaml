@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: build-checks-manual-criteria-with-the-project-verify-skill
+plugins: ["../../../plugin"]
+context:
+  scaffold_script: fixture.sh

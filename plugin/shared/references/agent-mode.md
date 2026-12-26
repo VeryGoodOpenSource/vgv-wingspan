@@ -63,8 +63,10 @@ Some questions are not choices between options, and agent mode does not answer t
   next skill only when the request asked for it (for example "agent mode, plan and build
   it").
 - **Attestations.** A question that asks the human to confirm something only a human can
-  know, such as a `verify: manual` check, is not answered. Record it as **Pending human**,
-  keep going, and never report it as confirmed. **Pending human** is only for attestations:
+  know, such as a `verify: manual` check the project's verification skill could not
+  perform, is not answered. Record it as **Pending human**, keep going, and never report it
+  as confirmed. A manual check that skill verified, with its evidence, is not an
+  attestation: report it as verified. **Pending human** is only for attestations:
   never use it for a choice agent mode made itself, such as keeping work local (that is
   **Decided**), or to keep going past a decision that needs a human (that is **Blocked**).
 - **Blockers.** When the skill would stop because it cannot proceed, such as validation
