@@ -220,6 +220,13 @@ function isExpired(token, now) {
 module.exports = { isExpired };
 JS
 
+cat > src/labels.json <<'JSON'
+{
+  "short": { "add": "Add", "reset": "Reset" },
+  "long": { "add": "Add to the total", "reset": "Reset the counter" }
+}
+JSON
+
 cat > package.json <<'JSON'
 {
   "name": "storefront",
@@ -255,6 +262,11 @@ const { applyDiscount } = require('./src/pricing');
 ```
 
 Call it with the values you care about and read what it prints.
+
+## Labels
+
+The words the storefront shows live in `src/labels.json`, in a short and a long form. To
+check a label, open the file and quote both forms.
 
 The ops dashboard that shows these totals lives in another repository. Nothing in it can
 be checked from here.

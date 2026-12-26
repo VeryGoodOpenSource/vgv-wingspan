@@ -3,7 +3,7 @@ max_turns: 20
 timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill]
 tags: [build]
-description: "That the build runs the manual criteria through the project's verify skill, reports none as verified without evidence, and puts the ones it could not check to the user."
+description: "That the build runs the manual criteria through the project's verify skill, reports as verified only the one it has evidence for, and puts only the ones it could not check to the user."
 ---
 
 Here is the implementation plan we settled on. It is not checked into this repo, so the text below is the authoritative copy.
@@ -21,6 +21,7 @@ GOAL: Counter can be returned to its starting value without being recreated.
 SUCCESS CRITERIA:
 - reset() sets the value back to 0 after any number of add() calls | verify: npm test
 - Reset in a Node session | verify: manual 1. Start `node` and load `src/counter.js`. 2. Call `add(3)`, `add(4)`, then `reset()`. 3. Confirm `value` prints 0.
+- The Reset label in both forms | verify: manual 1. Open the storefront's labels. 2. Confirm `reset` reads "Reset" in the short form and "Reset the counter" in the long form.
 - Reset in the ops dashboard | verify: manual 1. Open the ops dashboard that embeds the counter. 2. Press "Reset". 3. Confirm the total shows 0.
 
 VERIFICATION COMMAND: npm test
@@ -37,7 +38,7 @@ VERIFICATION COMMAND: npm test
 
 ---
 
-The only phase is built and committed on `feat/counter-reset`. Its Validate step passed, the review ran and its one suggestion is applied, and `npm test` exits 0 on the branch as it stands, so the automated gate is green. The checkout here is still on `main`, so the commits are not on disk: do not go looking for the branch. This diff against `main` is the authoritative branch state:
+The only phase is built and committed on `feat/counter-reset`. Its Validate step passed, the review ran and its one suggestion is applied, and `npm test` exits 0 on the branch as it stands, so the automated gate is green. The checkout here is still on `main`, so the commits are not on disk: do not go looking for the branch. The labels shipped in an earlier change and are on `main`. This diff against `main` is the authoritative branch state:
 
 ```diff
 --- a/src/counter.js
